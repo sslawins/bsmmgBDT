@@ -1,0 +1,35 @@
+#ifndef BsToMuMuGammaAnalysis_RadiativeAnalysis_RadiativeRootTree
+#define BsToMuMuGammaAnalysis_RadiativeAnalysis_RadiativeRootTree
+
+#include <string>
+#include <TROOT.h>
+#include <TTree.h>
+#include <TFile.h>
+#include <TChain.h>
+#include <vector>
+
+class RadiativeRootTree {
+public:
+	RadiativeRootTree();
+	~RadiativeRootTree();
+	void resetEntries();
+	void writeFile();
+	void createTree(const std::string filename);
+	void readTree(const std::string filename);
+	void readTree(std::vector<std::string> filenames);
+	void getAngles(const double aa, const double bb, const double cc, const double dd);
+	void getVtx(const double aa, const double bb, const double cc, const double dd, const double ee, const double ff, const double gg, const double hh, const double ii);
+	void getDeDx(const double f1, const double f2, const int f3);
+	void fill();
+	void setBranchAddresses();
+
+public:
+	int nPhotons_;
+
+
+	// arrays
+	TFile* bmmgFile_;
+	TTree* bmmgTree_;
+};
+
+#endif
