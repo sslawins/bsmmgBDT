@@ -26,6 +26,16 @@
 #include "DataFormats/Common/interface/TriggerResults.h"
 #include "FWCore/Common/interface/TriggerNames.h"
 
+#include "MagneticField/Engine/interface/MagneticField.h"
+#include "MagneticField/Records/interface/IdealMagneticFieldRecord.h"
+
+#include "RecoEcal/EgammaCoreTools/interface/EcalClusterLazyTools.h"
+#include "DataFormats/EcalRecHit/interface/EcalRecHitCollections.h"
+#include "FWCore/Framework/interface/ConsumesCollector.h"
+
+#include "TrackingTools/TransientTrack/interface/TransientTrackBuilder.h"
+
+
 #include "TH1D.h"
 #include "TH2D.h"
 #include "TProfile.h"
@@ -37,6 +47,8 @@
 #include <iomanip> 
 #include <utility>
 #include <numeric>
+
+#include "BsToMuMuGammaAnalysis/RadiativeAnalysis/interface/RadiativeRootTree.h"
 
 
 using namespace std;
@@ -75,6 +87,7 @@ private:
   edm::ESGetToken<MagneticField, IdealMagneticFieldRecord> m_fieldToken;
   unique_ptr<EcalClusterLazyToolsBase::ESGetTokens> esGetTokens;
 
+  RadiativeRootTree* bmmgRootTree_;
 
 };
 
@@ -105,11 +118,15 @@ RadiativeAnalysis::~RadiativeAnalysis()
 void RadiativeAnalysis::beginJob()
 {
   cout << "HERE RadiativeAnalysis::beginJob()" << endl;
+  bmmgRootTree_ = new RadiativeRootTree();
+  bmmgRootTree_->createTree(outputFile_);
 }
 
 void RadiativeAnalysis::endJob()
 {
   cout << "HERE RadiativeAnalysis::endJob()" << endl;
+  bmmgRootTree_->writeFile();
+  delete bmmgRootTree_;
 }
 
 
@@ -132,6 +149,11 @@ void RadiativeAnalysis::analyze(
   const edm::TriggerResults & triggerResults = ev.get(theTriggerResultsToken);
   edm::TriggerNames triggerNames = ev.triggerNames(triggerResults);
 
+  /////
+  /////
+
+  bmmgRootTree_->resetEntries();
+
   bool trigger_bit = false;
 
   for (unsigned int i = 0; i < triggerResults.size(); i++)
@@ -140,6 +162,9 @@ void RadiativeAnalysis::analyze(
     if(name.Contains("HLT_DoubleMu4_3_LowMass_v"))
       trigger_bit = triggerResults.accept(i);
   }
+
+  bmmgRootTree_->triggerBit_ = trigger_bit;
+  bmmgRootTree_->nPhotons_ = patPhotons.size();
 
 
 

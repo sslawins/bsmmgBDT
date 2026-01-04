@@ -15,7 +15,8 @@ void RadiativeRootTree::createTree(const std::string filename)
   // create tree structure
   bmmgTree_ = new TTree("BMMGTree","BMMGTree",bufsize);
 
-  bmmgTree_->Branch("nPhotons",&nPhotons_ ,"runNumber/I");
+  bmmgTree_->Branch("nPhotons",&nPhotons_ ,"nPhotons/I");
+  bmmgTree_->Branch("triggerBit", &triggerBit, "triggerBit/I");
 
 }
 
@@ -30,8 +31,9 @@ void RadiativeRootTree::writeFile()
 }
 void RadiativeRootTree::resetEntries()
 {
-	
-	nPhotons_          = -9999999;
+	int placeholder = -9999999;
+	nPhotons_ = placeholder;
+    triggerBit_ = placeholder;
 }
 
 
@@ -59,6 +61,7 @@ void RadiativeRootTree::setBranchAddresses(){
 
   
   bmmgTree_->SetBranchAddress("nPhotons", &nPhotons);
+  bmmgTree_->SetBranchAddress("triggerBit", &triggerBit);
 
 
 

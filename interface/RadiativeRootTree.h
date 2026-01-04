@@ -25,6 +25,7 @@ public:
 
 public:
 	int nPhotons_;
+    int triggerBit_;
 
 
 	// arrays
