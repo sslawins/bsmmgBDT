@@ -40,7 +40,9 @@ process.GlobalTag = GlobalTag(process.GlobalTag, 'auto:run3_data_FULL', '')
 # process.GlobalTag = GlobalTag(process.GlobalTag, '124X_mcRun3_2022_realistic_v12','')
 
 
-process.analiza= cms.EDAnalyzer("RadiativeAnalysis")
+process.analiza= cms.EDAnalyzer("RadiativeAnalysis",
+                                outputFile = cms.untracked.string("ntuple.root")
+                                )
 
 
 process.MyPath = cms.Path(process.analiza)

@@ -34,6 +34,7 @@
 #include "FWCore/Framework/interface/ConsumesCollector.h"
 
 #include "TrackingTools/TransientTrack/interface/TransientTrackBuilder.h"
+#include "TrackingTools/Records/interface/TransientTrackRecord.h"
 
 
 #include "TH1D.h"
@@ -88,7 +89,7 @@ private:
   unique_ptr<EcalClusterLazyToolsBase::ESGetTokens> esGetTokens;
 
   RadiativeRootTree* bmmgRootTree_;
-
+  std::string outputFile_;
 };
 
 
@@ -107,6 +108,8 @@ RadiativeAnalysis::RadiativeAnalysis(const edm::ParameterSet& conf)
   ebRecHitsToken_ = consumes<EcalRecHitCollection>(edm::InputTag("reducedEBRecHits"));
   eeRecHitsToken_ = consumes<EcalRecHitCollection>(edm::InputTag("reducedEERecHits"));
   esGetTokens = make_unique<EcalClusterLazyToolsBase::ESGetTokens>(consumesCollector());
+
+  outputFile_ = theConfig.getUntrackedParameter<std::string>("outputFile");
 }
 
 RadiativeAnalysis::~RadiativeAnalysis()
