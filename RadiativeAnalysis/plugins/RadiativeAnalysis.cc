@@ -105,8 +105,9 @@ RadiativeAnalysis::RadiativeAnalysis(const edm::ParameterSet& conf)
   theTriggerResultsToken = consumes<edm::TriggerResults>(edm::InputTag("TriggerResults", "", "HLT"));
 
   theTransientTrackBuilderToken = esConsumes(edm::ESInputTag("", "TransientTrackBuilder"));
-  ebRecHitsToken_ = consumes<EcalRecHitCollection>(edm::InputTag("reducedEBRecHits"));
-  eeRecHitsToken_ = consumes<EcalRecHitCollection>(edm::InputTag("reducedEERecHits"));
+  ebRecHitsToken_ = consumes<EcalRecHitCollection>(edm::InputTag("reducedEgamma", "reducedEBRecHits", "RECO"));
+  eeRecHitsToken_ = consumes<EcalRecHitCollection>(edm::InputTag("reducedEgamma", "reducedEERecHits", "RECO"));
+  m_fieldToken = esConsumes<MagneticField, IdealMagneticFieldRecord>();
   esGetTokens = make_unique<EcalClusterLazyToolsBase::ESGetTokens>(consumesCollector());
 
   outputFile_ = theConfig.getUntrackedParameter<std::string>("outputFile");
