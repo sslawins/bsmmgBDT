@@ -15,8 +15,10 @@ void RadiativeRootTree::createTree(const std::string filename)
   // create tree structure
   bmmgTree_ = new TTree("BMMGTree","BMMGTree",bufsize);
 
+  bmmgTree_->Branch("pileup",&pileup_ ,"pileup/I");
   bmmgTree_->Branch("nPhotons",&nPhotons_ ,"nPhotons/I");
   bmmgTree_->Branch("nMuons",&nMuons_ ,"nMuons/I");
+  bmmgTree_->Branch("nTightMuons",&nTightMuons_ ,"nTightMuons/I");
   bmmgTree_->Branch("triggerBit", &triggerBit_, "triggerBit/I");
 
   bmmgTree_->Branch("mu1Pt", &mu1Pt_, "mu1Pt/D");
@@ -44,8 +46,10 @@ void RadiativeRootTree::writeFile()
 }
 void RadiativeRootTree::resetEntries()
 {
+  pileup_ = -9999999;
 	nPhotons_ = -9999999;
   nMuons_ = -9999999;
+  nTightMuons_ = -9999999;
   triggerBit_ = -9999999;
 
   mu1Pt_ = -9999999;
@@ -82,9 +86,10 @@ void RadiativeRootTree::readTree(std::vector<std::string> filenames){
 }
 void RadiativeRootTree::setBranchAddresses(){
 
-  
+  bmmgTree_->SetBranchAddress("pileup", &pileup_);
   bmmgTree_->SetBranchAddress("nPhotons", &nPhotons_);
   bmmgTree_->SetBranchAddress("nMuons", &nMuons_);
+  bmmgTree_->SetBranchAddress("nTightMuons", &nTightMuons_);
   bmmgTree_->SetBranchAddress("triggerBit", &triggerBit_);
 
   bmmgTree_->SetBranchAddress("mu1Pt", &mu1Pt_);

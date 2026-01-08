@@ -28,6 +28,7 @@
 
 <use   name="RecoEcal/EgammaCoreTools"/>
 <use   name="DataFormats/EcalRecHit"/>
+<use   name="BsToMuMuGammaAnalysis/run3mvaid"/>
 
 <use   name="clhep"/>
 <use   name="hepmc"/>

@@ -24,7 +24,7 @@ process.options = cms.untracked.PSet(wantSummary = cms.untracked.bool(False))
 process.source = cms.Source('PoolSource', fileNames =cms.untracked.vstring("file:../data/ParkingDoubleMuonLowMass0_Run2022C-10Dec2022-v2_miniaod.root") )
 
 process.source.skipEvents = cms.untracked.uint32(0)
-process.maxEvents = cms.untracked.PSet( input = cms.untracked.int32(-1))
+process.maxEvents = cms.untracked.PSet( input = cms.untracked.int32(1000))
 
 process.load("TrackingTools/TransientTrack/TransientTrackBuilder_cfi")
 
@@ -41,8 +41,17 @@ process.GlobalTag = GlobalTag(process.GlobalTag, 'auto:run3_data_FULL', '')
 
 
 process.analiza= cms.EDAnalyzer("RadiativeAnalysis",
-                                outputFile = cms.untracked.string("ntuple.root")
+                                outputFile = cms.untracked.string("ntuple.root"),
+                                xgboost_models = cms.vstring(),
+                                xgboost_variable_names = cms.vstring(),
                                 )
+
+xgboost_models = [
+    ('Run2022-20231030-1731-Event0', 'run3muonmva'),
+]
+for entry in xgboost_models:
+    process.analiza.xgboost_models.append(entry[0])
+    process.analiza.xgboost_variable_names.append(entry[1])
 
 
 process.MyPath = cms.Path(process.analiza)

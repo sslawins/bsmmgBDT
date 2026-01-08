@@ -36,6 +36,8 @@
 #include "TrackingTools/TransientTrack/interface/TransientTrackBuilder.h"
 #include "TrackingTools/Records/interface/TransientTrackRecord.h"
 
+#include "BsToMuMuGammaAnalysis/run3mvaid/interface/MuonMVAID.h"
+
 
 #include "TH1D.h"
 #include "TH2D.h"
@@ -173,6 +175,13 @@ void RadiativeAnalysis::analyze(
   bmmgRootTree_->nPhotons_ = patPhotons.size();
   bmmgRootTree_->nMuons_ = patMuons.size();
 
+  MuonMVAID muonMVAIDProducer(theConfig);
+  vector<float> muonMVAIDs = muonMVAIDProducer.produce(patMuons);
+  int nTightMuons = 0;
+  for (auto mvaID : muonMVAIDs) {
+    if (mvaID > 0.83) nTightMuons++;
+  }
+  bmmgRootTree_->nTightMuons_ = nTightMuons;
 
   // select 2 muons and 1 photon
   pat::Muon mu1;
@@ -198,6 +207,8 @@ void RadiativeAnalysis::analyze(
     bmmgRootTree_->phoEta_ = pho.eta();
     bmmgRootTree_->phoPhi_ = pho.phi();
   }
+
+  // primary vertex selection
 
 
   bmmgRootTree_->fill();

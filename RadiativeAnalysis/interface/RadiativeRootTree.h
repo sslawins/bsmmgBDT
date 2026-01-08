@@ -24,8 +24,10 @@ public:
 	void setBranchAddresses();
 
 public:
+	int pileup_;
 	int nPhotons_;
 	int nMuons_;
+	int nTightMuons_;
     int triggerBit_;
 	double mu1Pt_;
 	double mu1Eta_;
