@@ -27,6 +27,15 @@ public:
 	int nPhotons_;
 	int nMuons_;
     int triggerBit_;
+	double mu1Pt_;
+	double mu1Eta_;
+	double mu1Phi_;
+	double mu2Pt_;
+	double mu2Eta_;
+	double mu2Phi_;
+	double phoPt_;
+	double phoEta_;
+	double phoPhi_;
 
 
 	// arrays

@@ -44,6 +44,7 @@
 #include "TMath.h"
 #include "TLorentzVector.h"
 
+#include <iostream>
 #include <sstream>
 #include <iomanip> 
 #include <utility>
@@ -158,6 +159,7 @@ void RadiativeAnalysis::analyze(
 
   bmmgRootTree_->resetEntries();
 
+
   bool trigger_bit = false;
 
   for (unsigned int i = 0; i < triggerResults.size(); i++)
@@ -171,6 +173,31 @@ void RadiativeAnalysis::analyze(
   bmmgRootTree_->nPhotons_ = patPhotons.size();
   bmmgRootTree_->nMuons_ = patMuons.size();
 
+
+  // select 2 muons and 1 photon
+  pat::Muon mu1;
+  pat::Muon mu2;
+  pat::Photon pho;
+
+  if(patMuons.size() >=2)
+  {
+    mu1 = patMuons[0];
+    mu2 = patMuons[1];
+    bmmgRootTree_->mu1Pt_ = mu1.pt();
+    bmmgRootTree_->mu1Eta_ = mu1.eta();
+    bmmgRootTree_->mu1Phi_ = mu1.phi();
+    bmmgRootTree_->mu2Pt_ = mu2.pt();
+    bmmgRootTree_->mu2Eta_ = mu2.eta();
+    bmmgRootTree_->mu2Phi_ = mu2.phi();
+  }
+
+  if(patPhotons.size() >=1)
+  {
+    pho = patPhotons[0];
+    bmmgRootTree_->phoPt_ = pho.pt();
+    bmmgRootTree_->phoEta_ = pho.eta();
+    bmmgRootTree_->phoPhi_ = pho.phi();
+  }
 
 
   bmmgRootTree_->fill();
