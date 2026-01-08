@@ -169,9 +169,11 @@ void RadiativeAnalysis::analyze(
 
   bmmgRootTree_->triggerBit_ = trigger_bit;
   bmmgRootTree_->nPhotons_ = patPhotons.size();
+  bmmgRootTree_->nMuons_ = patMuons.size();
 
 
 
+  bmmgRootTree_->fill();
   cout <<"*** Analyze event: " << ev.id() <<" analysed event count:" << ++theEventCount << endl;
 }
 
