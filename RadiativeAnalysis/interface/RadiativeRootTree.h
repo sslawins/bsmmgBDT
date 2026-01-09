@@ -29,12 +29,17 @@ public:
 	int nMuons_;
 	int nTightMuons_;
     int triggerBit_;
+
 	double mu1Pt_;
 	double mu1Eta_;
 	double mu1Phi_;
+	int mu1Charge_;
+
 	double mu2Pt_;
 	double mu2Eta_;
 	double mu2Phi_;
+	int mu2Charge_;
+	
 	double phoPt_;
 	double phoEta_;
 	double phoPhi_;
