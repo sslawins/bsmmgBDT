@@ -174,6 +174,7 @@ void RadiativeAnalysis::analyze(
   bmmgRootTree_->triggerBit_ = trigger_bit;
   bmmgRootTree_->nPhotons_ = patPhotons.size();
   bmmgRootTree_->nMuons_ = patMuons.size();
+  bmmgRootTree_->pileup_ = patVertices.size();
 
   MuonMVAID muonMVAIDProducer(theConfig);
   vector<float> muonMVAIDs = muonMVAIDProducer.produce(patMuons);
@@ -183,23 +184,44 @@ void RadiativeAnalysis::analyze(
   }
   bmmgRootTree_->nTightMuons_ = nTightMuons;
 
-  // select 2 muons and 1 photon
+  // sort muon indices by their MVA ID
+  // skip events with less than 2 muons
+  if (patMuons.size() < 2) return;
+
+  vector<size_t> muonIndicesSortedByMVAID(patMuons.size());
+  iota(muonIndicesSortedByMVAID.begin(), muonIndicesSortedByMVAID.end(), 0);
+  sort(muonIndicesSortedByMVAID.begin(), muonIndicesSortedByMVAID.end(),
+       [&muonMVAIDs](size_t i1, size_t i2) { return muonMVAIDs[i1] > muonMVAIDs[i2]; });
+
+  // select 2 muons with the highest id, that have opposite charge
   pat::Muon mu1;
   pat::Muon mu2;
-  pat::Photon pho;
+  
+  mu1 = patMuons[muonIndicesSortedByMVAID[0]];
+  for (size_t i = 1; i < muonIndicesSortedByMVAID.size(); ++i) {
+    mu2 = patMuons[muonIndicesSortedByMVAID[i]];
+    if (mu1.charge()* mu2.charge() == -1) {
+      break;
+    }
+    else if( i == muonIndicesSortedByMVAID.size() - 1 ) {
+      // no opposite charge muon found, skip event
+      return;
+    }
+  }
 
-  if(patMuons.size() >=2)
-  {
-    mu1 = patMuons[0];
-    mu2 = patMuons[1];
+
     bmmgRootTree_->mu1Pt_ = mu1.pt();
     bmmgRootTree_->mu1Eta_ = mu1.eta();
     bmmgRootTree_->mu1Phi_ = mu1.phi();
+    bmmgRootTree_->mu1Charge_ = mu1.charge();
+
     bmmgRootTree_->mu2Pt_ = mu2.pt();
     bmmgRootTree_->mu2Eta_ = mu2.eta();
     bmmgRootTree_->mu2Phi_ = mu2.phi();
-  }
+    bmmgRootTree_->mu2Charge_ = mu2.charge();
 
+  // select the photon
+  pat::Photon pho;
   if(patPhotons.size() >=1)
   {
     pho = patPhotons[0];

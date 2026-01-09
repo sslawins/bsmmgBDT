@@ -24,9 +24,13 @@ void RadiativeRootTree::createTree(const std::string filename)
   bmmgTree_->Branch("mu1Pt", &mu1Pt_, "mu1Pt/D");
   bmmgTree_->Branch("mu1Eta", &mu1Eta_, "mu1Eta/D");
   bmmgTree_->Branch("mu1Phi", &mu1Phi_, "mu1Phi/D");
+  bmmgTree_->Branch("mu1Charge", &mu1Charge_, "mu1Charge/I");
+
   bmmgTree_->Branch("mu2Pt", &mu2Pt_, "mu2Pt/D");
   bmmgTree_->Branch("mu2Eta", &mu2Eta_, "mu2Eta/D");
   bmmgTree_->Branch("mu2Phi", &mu2Phi_, "mu2Phi/D");
+  bmmgTree_->Branch("mu2Charge", &mu2Charge_, "mu2Charge/I");
+  
   bmmgTree_->Branch("phoPt", &phoPt_, "phoPt/D");
   bmmgTree_->Branch("phoEta", &phoEta_, "phoEta/D");
   bmmgTree_->Branch("phoPhi", &phoPhi_, "phoPhi/D");
@@ -55,9 +59,13 @@ void RadiativeRootTree::resetEntries()
   mu1Pt_ = -9999999;
   mu1Eta_ = -9999999;
   mu1Phi_ = -9999999;
+  mu1Charge_ = -9999999;
+
   mu2Pt_ = -9999999;
   mu2Eta_ = -9999999;
   mu2Phi_ = -9999999;
+  mu2Charge_ = -9999999;
+
   phoPt_ = -9999999;
   phoEta_ = -9999999;
   phoPhi_ = -9999999;
@@ -95,9 +103,13 @@ void RadiativeRootTree::setBranchAddresses(){
   bmmgTree_->SetBranchAddress("mu1Pt", &mu1Pt_);
   bmmgTree_->SetBranchAddress("mu1Eta", &mu1Eta_);
   bmmgTree_->SetBranchAddress("mu1Phi", &mu1Phi_);
+  bmmgTree_->SetBranchAddress("mu1Charge", &mu1Charge_);
+
   bmmgTree_->SetBranchAddress("mu2Pt", &mu2Pt_);
   bmmgTree_->SetBranchAddress("mu2Eta", &mu2Eta_);
   bmmgTree_->SetBranchAddress("mu2Phi", &mu2Phi_);
+  bmmgTree_->SetBranchAddress("mu2Charge", &mu2Charge_);
+
   bmmgTree_->SetBranchAddress("phoPt", &phoPt_);
   bmmgTree_->SetBranchAddress("phoEta", &phoEta_);
   bmmgTree_->SetBranchAddress("phoPhi", &phoPhi_);
