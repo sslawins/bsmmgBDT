@@ -35,6 +35,8 @@
 
 #include "TrackingTools/TransientTrack/interface/TransientTrackBuilder.h"
 #include "TrackingTools/Records/interface/TransientTrackRecord.h"
+#include "RecoVertex/KalmanVertexFit/interface/KalmanVertexFitter.h"
+#include "RecoVertex/VertexPrimitives/interface/TransientVertex.h"
 
 #include "BsToMuMuGammaAnalysis/run3mvaid/interface/MuonMVAID.h"
 
@@ -148,7 +150,7 @@ void RadiativeAnalysis::analyze(
   const std::vector<reco::Vertex> & patVertices = ev.get(theVertexToken);
 
   // vertex fitting
-  const TransientTrackBuilder* theB = &es.getData(theTransientTrackBuilderToken);
+  const TransientTrackBuilder trackBuilder = es.getData(theTransientTrackBuilderToken);
   auto const& field = es.getData(m_fieldToken);
   EcalClusterLazyTools lazyTools(ev, esGetTokens->get(es), ebRecHitsToken_, eeRecHitsToken_);
 
@@ -231,6 +233,19 @@ void RadiativeAnalysis::analyze(
   }
 
   // primary vertex selection
+
+  reco::TrackRef mu1Ref = mu1.track();
+  if (!mu1Ref) return;
+  reco::TrackRef mu2Ref = mu2.track();
+  if (!mu2Ref) return;
+
+  std::vector<reco::TransientTrack> muonTTs;
+      
+  muonTTs.push_back(trackBuilder.build(mu1Ref));
+  muonTTs.push_back(trackBuilder.build(mu2Ref));
+  KalmanVertexFitter kvf(true);
+
+  reco::Vertex SVmm(TransientVertex(kvf.vertex(muonTTs)));
 
 
   bmmgRootTree_->fill();
