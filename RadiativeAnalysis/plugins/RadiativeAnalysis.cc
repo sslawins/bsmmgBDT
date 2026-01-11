@@ -11,6 +11,7 @@
 
 #include "DataFormats/PatCandidates/interface/Muon.h"
 #include "DataFormats/PatCandidates/interface/PackedCandidate.h"
+#include "DataFormats/VertexReco/interface/Vertex.h"
 
 #include "DataFormats/Candidate/interface/Candidate.h"
 
@@ -75,6 +76,8 @@ public:
 
   virtual void analyze(const edm::Event&, const edm::EventSetup&);
   virtual void endJob();
+  math::XYZPoint pca(math::XYZPoint pv, math::XYZPoint sv, math::XYZVectorD pMuMu);
+
 
 private:
 
@@ -96,6 +99,15 @@ private:
   RadiativeRootTree* bmmgRootTree_;
   std::string outputFile_;
 };
+
+math::XYZPoint RadiativeAnalysis::pca(math::XYZPoint pv, math::XYZPoint sv, math::XYZVectorD pMuMu){
+  //s = (PV - SV) * (pMuMu) / |pMuMu|^2 
+  double s = ((pv - sv).Dot(pMuMu)) / pMuMu.Mag2();
+  //pca = sv + s*pMuMu
+  math::XYZPoint PCA = sv + s*pMuMu;
+
+  return PCA;
+}
 
 
 RadiativeAnalysis::RadiativeAnalysis(const edm::ParameterSet& conf)
@@ -246,6 +258,23 @@ void RadiativeAnalysis::analyze(
   KalmanVertexFitter kvf(true);
 
   reco::Vertex SVmm(TransientVertex(kvf.vertex(muonTTs)));
+
+  // compute pca distances for every primary vertex
+  vector<float> pcaDist;
+  for (auto pv : patVertices)
+  {
+    math::XYZPoint pca = RadiativeAnalysis::pca(pv.position(), SVmm.position(), (mu1.momentum() + mu2.momentum()));
+    pcaDist.push_back((pca - pv.position()).R());
+  }
+
+  // sort pv indeces by pca distance
+  vector<size_t> pvIndicesSortedByPCADist(patVertices.size());
+  iota(pvIndicesSortedByPCADist.begin(), pvIndicesSortedByPCADist.end(), 0);
+  sort(pvIndicesSortedByPCADist.begin(), pvIndicesSortedByPCADist.end(),
+       [&pcaDist](size_t i1, size_t i2) { return pcaDist[i1] < pcaDist[i2]; });
+
+  // select the primary vertex with the closest pca
+  reco::Vertex PV = patVertices[pvIndicesSortedByPCADist[0]];
 
 
   bmmgRootTree_->fill();
