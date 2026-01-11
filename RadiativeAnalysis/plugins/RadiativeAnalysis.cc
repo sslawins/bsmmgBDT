@@ -19,6 +19,7 @@
 #include "DataFormats/MuonReco/interface/Muon.h"
 #include "DataFormats/EgammaCandidates/interface/Photon.h"
 #include "DataFormats/PatCandidates/interface/Photon.h"
+#include "DataFormats/EgammaCandidates/interface/Photon.h"
 
 #include "DataFormats/Math/interface/deltaR.h"
 #include "HLTrigger/HLTcore/interface/HLTConfigProvider.h"
@@ -38,6 +39,21 @@
 #include "TrackingTools/Records/interface/TransientTrackRecord.h"
 #include "RecoVertex/KalmanVertexFit/interface/KalmanVertexFitter.h"
 #include "RecoVertex/VertexPrimitives/interface/TransientVertex.h"
+
+#include "RecoVertex/KinematicFitPrimitives/interface/KinematicParticle.h"
+#include "RecoVertex/KinematicFitPrimitives/interface/ParticleMass.h"
+#include "RecoVertex/KinematicFitPrimitives/interface/KinematicTree.h"
+#include "RecoVertex/KinematicFitPrimitives/interface/KinematicVertex.h"
+#include "RecoVertex/KinematicFitPrimitives/interface/KinematicParticleFactoryFromTransientTrack.h"
+#include "RecoVertex/KinematicFit/interface/KinematicParticleVertexFitter.h"
+#include "RecoVertex/KinematicFitPrimitives/interface/RefCountedKinematicTree.h"
+
+
+
+#include "TrackingTools/TrajectoryState/interface/FreeTrajectoryState.h"
+#include "TrackingTools/TrajectoryParametrization/interface/CartesianTrajectoryError.h"
+#include "DataFormats/GeometryVector/interface/GlobalVector.h"
+#include "DataFormats/GeometryVector/interface/GlobalPoint.h"
 
 #include "BsToMuMuGammaAnalysis/run3mvaid/interface/MuonMVAID.h"
 
@@ -212,9 +228,11 @@ void RadiativeAnalysis::analyze(
   pat::Muon mu2;
   
   mu1 = patMuons[muonIndicesSortedByMVAID[0]];
+  bmmgRootTree_->mu1MVAID_ = muonMVAIDs[muonIndicesSortedByMVAID[0]];
   for (size_t i = 1; i < muonIndicesSortedByMVAID.size(); ++i) {
     mu2 = patMuons[muonIndicesSortedByMVAID[i]];
     if (mu1.charge()* mu2.charge() == -1) {
+      bmmgRootTree_->mu2MVAID_ = muonMVAIDs[muonIndicesSortedByMVAID[i]];
       break;
     }
     else if( i == muonIndicesSortedByMVAID.size() - 1 ) {
@@ -222,7 +240,6 @@ void RadiativeAnalysis::analyze(
       return;
     }
   }
-
 
     bmmgRootTree_->mu1Pt_ = mu1.pt();
     bmmgRootTree_->mu1Eta_ = mu1.eta();
@@ -245,6 +262,7 @@ void RadiativeAnalysis::analyze(
   }
 
   // primary vertex selection
+  //
 
   reco::TrackRef mu1Ref = mu1.track();
   if (!mu1Ref) return;
@@ -275,6 +293,96 @@ void RadiativeAnalysis::analyze(
 
   // select the primary vertex with the closest pca
   reco::Vertex PV = patVertices[pvIndicesSortedByPCADist[0]];
+
+  if( patPhotons.size() < 1 ) return;
+
+  
+  // kinematc fit of 2 muons and the photon
+  //
+
+  // create muon kinematic particles
+  //
+  vector<pat::Muon> muons;
+  muons.push_back(mu1);
+  muons.push_back(mu2);
+  vector<RefCountedKinematicParticle> muonKinematicParticles;
+  for(pat::Muon mu : muons)
+  {
+    reco::TrackRef muTrack = mu.track();
+    if(!muTrack) continue;
+    reco::TransientTrack muonTT = reco::TransientTrack(muTrack, &field);
+
+    const ParticleMass muon_mass(0.105658);
+    float muon_sigma = 1E-6;
+
+    KinematicParticleFactoryFromTransientTrack pFactory;
+    muonKinematicParticles.push_back(pFactory.particle(muonTT, muon_mass, float(0), float(0), muon_sigma));
+  }
+
+  // create photon kinematic particle
+  //
+  RefCountedKinematicParticle photonKinematicParticle;
+  reco::Photon recoPho = reco::Photon(pho);
+  reco::Photon* recoPhoPtr = new reco::Photon(recoPho);
+  GlobalPoint vtx(PV.position().x(), PV.position().y(), PV.position().z());
+  GlobalVector p3(pho.px(), pho.py(), pho.pz());
+  TrackCharge ch = 0;
+
+  const ParticleMass photon_mass(0.);
+  float photon_sigma = 1E-6;
+
+  FreeTrajectoryState fts(vtx, p3, ch, &field);
+
+  // TMatrixD cov(lazyTools.covariancesXYZ(*pho.superCluster()));
+  TMatrixD cov(4,4);
+
+  for(int i = 0; i < cov.GetNrows(); i++)
+  {
+    for(int j = 0; j < cov.GetNcols(); j++)
+    {
+      if (i != j) cov(i, j) = 0; // off-diagonal elements are set to zero
+    }
+  }
+  cov(0,0) = 1; // E
+  cov(1,1) = 4;
+  cov(2,2) = 4;
+  cov(3,3) = 4;
+
+  TMatrixD* covPtr(new TMatrixD(cov));
+  
+  AlgebraicSymMatrix66 photonCov{ROOT::Math::SMatrixIdentity()};
+  AlgebraicVector6 diagonal(1e6, 1e6, 1e6, 1e6, 1e6, 1e6);
+  photonCov.SetDiagonal(diagonal);
+
+  CartesianTrajectoryError photonErr(photonCov);
+  fts.setCartesianError(photonErr);
+
+  reco::TransientTrack phoTT = trackBuilder.build(fts);
+  KinematicParticleFactoryFromTransientTrack pFactory;
+  photonKinematicParticle = pFactory.particle(phoTT, photon_mass, float(0), float(0), photon_sigma, recoPhoPtr, covPtr);
+
+  // do the kinematic fit
+  //
+  RefCountedKinematicParticle mu1KP = muonKinematicParticles.at(0);
+  RefCountedKinematicParticle mu2KP = muonKinematicParticles.at(1);
+  RefCountedKinematicParticle phoKP = photonKinematicParticle;
+
+  std::vector<RefCountedKinematicParticle> allParticles;
+  allParticles.push_back(mu1KP);
+  allParticles.push_back(mu2KP);
+  allParticles.push_back(phoKP);
+
+
+  KinematicParticleVertexFitter fitter;
+  cout << "Fitting" << endl;
+  RefCountedKinematicTree vertexFitTree = fitter.fit(allParticles);
+
+  if (!vertexFitTree->isValid()) return;
+  // get the fitted particle and vertex
+  vertexFitTree->movePointerToTheTop();
+  RefCountedKinematicParticle fitParticle = vertexFitTree->currentParticle();
+  RefCountedKinematicVertex fitVertex = vertexFitTree->currentDecayVertex();
+  if (!fitVertex->vertexIsValid()) return;
 
 
   bmmgRootTree_->fill();

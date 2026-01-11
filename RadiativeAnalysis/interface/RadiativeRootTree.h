@@ -34,11 +34,13 @@ public:
 	double mu1Eta_;
 	double mu1Phi_;
 	int mu1Charge_;
+	double mu1MVAID_;
 
 	double mu2Pt_;
 	double mu2Eta_;
 	double mu2Phi_;
 	int mu2Charge_;
+	double mu2MVAID_;
 	
 	double phoPt_;
 	double phoEta_;
