@@ -120,6 +120,7 @@ private:
 
   RadiativeRootTree* bmmgRootTree_;
   std::string outputFile_;
+  MuonMVAID* muonMVAIDProducer;
 };
 
 math::XYZPoint RadiativeAnalysis::pca(math::XYZPoint pv, math::XYZPoint sv, math::XYZVectorD pMuMu){
@@ -163,6 +164,9 @@ void RadiativeAnalysis::beginJob()
   cout << "HERE RadiativeAnalysis::beginJob()" << endl;
   bmmgRootTree_ = new RadiativeRootTree();
   bmmgRootTree_->createTree(outputFile_);
+
+  muonMVAIDProducer = new MuonMVAID(theConfig);
+
 }
 
 void RadiativeAnalysis::endJob()
@@ -170,6 +174,8 @@ void RadiativeAnalysis::endJob()
   cout << "HERE RadiativeAnalysis::endJob()" << endl;
   bmmgRootTree_->writeFile();
   delete bmmgRootTree_;
+
+  delete muonMVAIDProducer;
 }
 
 
@@ -212,14 +218,13 @@ void RadiativeAnalysis::analyze(
   bmmgRootTree_->nMuons_ = patMuons.size();
   bmmgRootTree_->pileup_ = patVertices.size();
 
-  MuonMVAID muonMVAIDProducer(theConfig);
-  vector<float> muonMVAIDs = muonMVAIDProducer.produce(patMuons);
+  vector<float> muonMVAIDs = muonMVAIDProducer->produce(patMuons);
   int nTightMuons = 0;
   for (auto mvaID : muonMVAIDs) {
     if (mvaID > 0.83) nTightMuons++;
   }
   bmmgRootTree_->nTightMuons_ = nTightMuons;
-
+/*
   // sort muon indices by their MVA ID
   // skip events with less than 2 muons
   if (patMuons.size() < 2) return;
@@ -329,9 +334,9 @@ void RadiativeAnalysis::analyze(
   bmmgRootTree_->mumuChi2_ = SVmm.chi2();
   bmmgRootTree_->mumuNdof_ = SVmm.ndof();
 
+*/
 
-
-
+/*
   ////////////////
   //
   // kinematc fit of 2 muons and the photon
@@ -538,8 +543,12 @@ void RadiativeAnalysis::analyze(
     bmmgRootTree_->chi2_kinFit_ = fitVertexGlobal->chiSquared();
     bmmgRootTree_->ndof_kinFit_ = fitVertexGlobal->degreesOfFreedom();
 
+    delete multiPointingConstraint;
+    delete recoPhoPtr;
+    delete covPtr;
 
-  }  // end of the kinematic fit
+
+  }  // end of the kinematic fit*/
 
 
   bmmgRootTree_->fill();
