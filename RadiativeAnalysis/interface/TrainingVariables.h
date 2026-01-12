@@ -21,6 +21,16 @@ double pointingAngle(math::XYZVectorD v1, math::XYZVectorD v2, bool transverse=f
     return TMath::ACos(cosAngle);
 }
 
+double impactParameter(math::XYZPoint pv, math::XYZPoint sv, math::XYZVectorD p3sum)
+{
+  //s = (PV - SV) * (pMuMu) / |pMuMu|^2 
+  double s = ((pv - sv).Dot(p3sum)) / p3sum.Mag2();
+  //pca = sv + s*pMuMu
+  math::XYZPoint PCA = sv + s*p3sum;
+  double ip = (PCA - pv).R();
+  return ip;
+}
+
 
 }
 

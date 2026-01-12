@@ -50,6 +50,7 @@ public:
 	double invMass_p4sum_;
 	double pointingAngle_p4sum_;
 	double pointingAngleXY_p4sum_;
+	double impactParameter_p4sum_;
 
 
 	// arrays
