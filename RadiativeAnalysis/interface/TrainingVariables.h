@@ -2,6 +2,7 @@
 #define TRAININGVARIABLES_H
 
 #include "TMath.h"
+#include "DataFormats/Math/interface/deltaR.h"
 
 namespace TrainingVariables {
 
@@ -29,6 +30,31 @@ double impactParameter(math::XYZPoint pv, math::XYZPoint sv, math::XYZVectorD p3
   math::XYZPoint PCA = sv + s*p3sum;
   double ip = (PCA - pv).R();
   return ip;
+}
+
+double isolation(const reco::Candidate::LorentzVector& candidateP4,
+                 const pat::Muon& mu1,
+                 const pat::Muon& mu2,
+                 const std::vector<pat::PackedCandidate>& packedCandidates,
+                 int pvIndex,
+                 double drMax, double ptMin)
+{
+    double sumPt = 0.0;
+    for (const auto& pfc : packedCandidates) {
+        double dR = reco::deltaR(candidateP4, pfc.p4());
+        double mu1dR = reco::deltaR(mu1.p4(), pfc.p4());
+        double mu2dR = reco::deltaR(mu2.p4(), pfc.p4());
+        // exclude muon tracks
+        if (pfc.fromPV(pvIndex) < 2) continue;
+        if (pfc.charge() == 0) continue;
+        if (not pfc.hasTrackDetails()) continue;
+        if (pfc.pt() < ptMin) continue;
+        if (mu1dR < 0.01 || mu2dR < 0.01) continue;
+        if (dR > drMax) continue;
+        sumPt += pfc.pt();
+        
+    }
+    return candidateP4.pt() / (candidateP4.pt() + sumPt);
 }
 
 

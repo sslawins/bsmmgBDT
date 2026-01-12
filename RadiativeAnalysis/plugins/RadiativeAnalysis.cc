@@ -320,6 +320,9 @@ void RadiativeAnalysis::analyze(
   bmmgRootTree_->flightLength_p4sum_ = flightDistance.value();
   bmmgRootTree_->flightLengthError_p4sum_ = flightDistance.error();
 
+  // isolation
+  bmmgRootTree_->isolation_p4sum_ = TrainingVariables::isolation(p4sum, mu1, mu2, patPackedCandidates, pvIndicesSortedByPCADist[0], 0.7, 0.95);
+
 /*
   // kinematc fit of 2 muons and the photon
   //

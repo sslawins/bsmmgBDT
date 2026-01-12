@@ -43,6 +43,7 @@ void RadiativeRootTree::createTree(const std::string filename)
   bmmgTree_->Branch("impactParameter_p4sum", &impactParameter_p4sum_, "impactParameter_p4sum/D");
   bmmgTree_->Branch("flightLength_p4sum", &flightLength_p4sum_, "flightLength_p4sum/D");
   bmmgTree_->Branch("flightLengthError_p4sum", &flightLengthError_p4sum_, "flightLengthError_p4sum/D");
+  bmmgTree_->Branch("isolation_p4sum", &isolation_p4sum_, "isolation_p4sum/D");
 }
 
 RadiativeRootTree::~RadiativeRootTree()
@@ -84,6 +85,7 @@ void RadiativeRootTree::resetEntries()
   impactParameter_p4sum_ = -9999999;
   flightLength_p4sum_ = -9999999;
   flightLengthError_p4sum_ = -9999999;
+  isolation_p4sum_ = -9999999;
 }
 
 
@@ -137,5 +139,6 @@ void RadiativeRootTree::setBranchAddresses(){
   bmmgTree_->SetBranchAddress("impactParameter_p4sum", &impactParameter_p4sum_);
   bmmgTree_->SetBranchAddress("flightLength_p4sum", &flightLength_p4sum_);
   bmmgTree_->SetBranchAddress("flightLengthError_p4sum", &flightLengthError_p4sum_);
+  bmmgTree_->SetBranchAddress("isolation_p4sum", &isolation_p4sum_);
 
 }

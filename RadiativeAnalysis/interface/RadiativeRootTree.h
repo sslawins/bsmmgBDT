@@ -53,6 +53,7 @@ public:
 	double impactParameter_p4sum_;
 	double flightLength_p4sum_;
 	double flightLengthError_p4sum_;
+	double isolation_p4sum_;
 
 
 	// arrays
