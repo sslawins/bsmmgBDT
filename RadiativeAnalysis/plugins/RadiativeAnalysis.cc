@@ -55,6 +55,8 @@
 #include "DataFormats/GeometryVector/interface/GlobalVector.h"
 #include "DataFormats/GeometryVector/interface/GlobalPoint.h"
 
+#include "RecoVertex/VertexTools/interface/VertexDistance3D.h"
+
 #include "BsToMuMuGammaAnalysis/run3mvaid/interface/MuonMVAID.h"
 
 
@@ -312,6 +314,11 @@ void RadiativeAnalysis::analyze(
   // impact parameter
   bmmgRootTree_->impactParameter_p4sum_ = TrainingVariables::impactParameter(PV.position(), SVmm.position(), p3sum);
 
+  // flight length
+  VertexDistance3D distance3D;
+  auto flightDistance = distance3D.distance(PV, SVmm);
+  bmmgRootTree_->flightLength_p4sum_ = flightDistance.value();
+  bmmgRootTree_->flightLengthError_p4sum_ = flightDistance.error();
 
 /*
   // kinematc fit of 2 muons and the photon

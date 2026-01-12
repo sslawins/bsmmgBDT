@@ -41,7 +41,8 @@ void RadiativeRootTree::createTree(const std::string filename)
   bmmgTree_->Branch("pointingAngle_p4sum", &pointingAngle_p4sum_, "pointingAngle_p4sum/D");
   bmmgTree_->Branch("pointingAngleXY_p4sum", &pointingAngleXY_p4sum_, "pointingAngleXY_p4sum/D");
   bmmgTree_->Branch("impactParameter_p4sum", &impactParameter_p4sum_, "impactParameter_p4sum/D");
-
+  bmmgTree_->Branch("flightLength_p4sum", &flightLength_p4sum_, "flightLength_p4sum/D");
+  bmmgTree_->Branch("flightLengthError_p4sum", &flightLengthError_p4sum_, "flightLengthError_p4sum/D");
 }
 
 RadiativeRootTree::~RadiativeRootTree()
@@ -81,6 +82,8 @@ void RadiativeRootTree::resetEntries()
   pointingAngle_p4sum_ = -9999999;
   pointingAngleXY_p4sum_ = -9999999;
   impactParameter_p4sum_ = -9999999;
+  flightLength_p4sum_ = -9999999;
+  flightLengthError_p4sum_ = -9999999;
 }
 
 
@@ -132,5 +135,7 @@ void RadiativeRootTree::setBranchAddresses(){
   bmmgTree_->SetBranchAddress("pointingAngle_p4sum", &pointingAngle_p4sum_);
   bmmgTree_->SetBranchAddress("pointingAngleXY_p4sum", &pointingAngleXY_p4sum_);
   bmmgTree_->SetBranchAddress("impactParameter_p4sum", &impactParameter_p4sum_);
+  bmmgTree_->SetBranchAddress("flightLength_p4sum", &flightLength_p4sum_);
+  bmmgTree_->SetBranchAddress("flightLengthError_p4sum", &flightLengthError_p4sum_);
 
 }

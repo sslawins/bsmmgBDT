@@ -51,6 +51,8 @@ public:
 	double pointingAngle_p4sum_;
 	double pointingAngleXY_p4sum_;
 	double impactParameter_p4sum_;
+	double flightLength_p4sum_;
+	double flightLengthError_p4sum_;
 
 
 	// arrays
