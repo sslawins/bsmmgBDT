@@ -49,6 +49,7 @@ public:
 	// variables computed from p4 sum
 	double invMass_p4sum_;
 	double pointingAngle_p4sum_;
+	double pointingAngleXY_p4sum_;
 
 
 	// arrays

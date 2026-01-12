@@ -39,6 +39,7 @@ void RadiativeRootTree::createTree(const std::string filename)
 
   bmmgTree_->Branch("invMass_p4sum", &invMass_p4sum_, "invMass_p4sum/D");
   bmmgTree_->Branch("pointingAngle_p4sum", &pointingAngle_p4sum_, "pointingAngle_p4sum/D");
+  bmmgTree_->Branch("pointingAngleXY_p4sum", &pointingAngleXY_p4sum_, "pointingAngleXY_p4sum/D");
 
 }
 
@@ -77,6 +78,7 @@ void RadiativeRootTree::resetEntries()
 
   invMass_p4sum_ = -9999999;
   pointingAngle_p4sum_ = -9999999;
+  pointingAngleXY_p4sum_ = -9999999;
 }
 
 
@@ -126,5 +128,6 @@ void RadiativeRootTree::setBranchAddresses(){
 
   bmmgTree_->SetBranchAddress("invMass_p4sum", &invMass_p4sum_);
   bmmgTree_->SetBranchAddress("pointingAngle_p4sum", &pointingAngle_p4sum_);
+  bmmgTree_->SetBranchAddress("pointingAngleXY_p4sum", &pointingAngleXY_p4sum_);
 
 }

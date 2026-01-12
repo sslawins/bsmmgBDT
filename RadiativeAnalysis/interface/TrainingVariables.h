@@ -5,8 +5,12 @@
 
 namespace TrainingVariables {
 
-double pointingAngle(math::XYZVectorD v1, math::XYZVectorD v2)
+double pointingAngle(math::XYZVectorD v1, math::XYZVectorD v2, bool transverse=false)
 {
+    if(transverse) {
+        v1.SetZ(0);
+        v2.SetZ(0);
+    }
     double dot = v1.Dot(v2);
     double mag1 = v1.R();
     double mag2 = v2.R();

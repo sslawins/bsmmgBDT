@@ -307,6 +307,9 @@ void RadiativeAnalysis::analyze(
 
   // pointing angle
   bmmgRootTree_->pointingAngle_p4sum_ = TrainingVariables::pointingAngle(pv2sv, p3sum);
+  bmmgRootTree_->pointingAngleXY_p4sum_ = TrainingVariables::pointingAngle(pv2sv, p3sum, true);
+
+  // 
 
 /*
   // kinematc fit of 2 muons and the photon
