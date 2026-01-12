@@ -46,6 +46,10 @@ public:
 	double phoEta_;
 	double phoPhi_;
 
+	// variables computed from p4 sum
+	double invMass_p4sum_;
+	double pointingAngle_p4sum_;
+
 
 	// arrays
 	TFile* bmmgFile_;

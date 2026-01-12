@@ -37,7 +37,8 @@ void RadiativeRootTree::createTree(const std::string filename)
   bmmgTree_->Branch("phoEta", &phoEta_, "phoEta/D");
   bmmgTree_->Branch("phoPhi", &phoPhi_, "phoPhi/D");
 
-
+  bmmgTree_->Branch("invMass_p4sum", &invMass_p4sum_, "invMass_p4sum/D");
+  bmmgTree_->Branch("pointingAngle_p4sum", &pointingAngle_p4sum_, "pointingAngle_p4sum/D");
 
 }
 
@@ -73,6 +74,9 @@ void RadiativeRootTree::resetEntries()
   phoPt_ = -9999999;
   phoEta_ = -9999999;
   phoPhi_ = -9999999;
+
+  invMass_p4sum_ = -9999999;
+  pointingAngle_p4sum_ = -9999999;
 }
 
 
@@ -119,5 +123,8 @@ void RadiativeRootTree::setBranchAddresses(){
   bmmgTree_->SetBranchAddress("phoPt", &phoPt_);
   bmmgTree_->SetBranchAddress("phoEta", &phoEta_);
   bmmgTree_->SetBranchAddress("phoPhi", &phoPhi_);
+
+  bmmgTree_->SetBranchAddress("invMass_p4sum", &invMass_p4sum_);
+  bmmgTree_->SetBranchAddress("pointingAngle_p4sum", &pointingAngle_p4sum_);
 
 }

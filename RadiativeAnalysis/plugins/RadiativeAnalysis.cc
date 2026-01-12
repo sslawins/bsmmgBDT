@@ -72,6 +72,7 @@
 #include <numeric>
 
 #include "BsToMuMuGammaAnalysis/RadiativeAnalysis/interface/RadiativeRootTree.h"
+#include "BsToMuMuGammaAnalysis/RadiativeAnalysis/interface/TrainingVariables.h"
 
 
 using namespace std;
@@ -296,7 +297,18 @@ void RadiativeAnalysis::analyze(
 
   if( patPhotons.size() < 1 ) return;
 
-  
+  // kinematic variables with a 4 momenta sum
+  //
+  reco::Candidate::LorentzVector p4sum = mu1.p4() + mu2.p4() + pho.p4();
+  math::XYZVectorD p3sum(p4sum.px(), p4sum.py(), p4sum.pz());
+  math::XYZVectorD pv2sv = PV.position() - SVmm.position();
+
+  bmmgRootTree_->invMass_p4sum_ = p4sum.mass();
+
+  // pointing angle
+  bmmgRootTree_->pointingAngle_p4sum_ = TrainingVariables::pointingAngle(pv2sv, p3sum);
+
+/*
   // kinematc fit of 2 muons and the photon
   //
 
@@ -383,7 +395,7 @@ void RadiativeAnalysis::analyze(
   RefCountedKinematicParticle fitParticle = vertexFitTree->currentParticle();
   RefCountedKinematicVertex fitVertex = vertexFitTree->currentDecayVertex();
   if (!fitVertex->vertexIsValid()) return;
-
+*/
 
   bmmgRootTree_->fill();
   cout <<"*** Analyze event: " << ev.id() <<" analysed event count:" << ++theEventCount << endl;
