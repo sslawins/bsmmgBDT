@@ -55,7 +55,7 @@ void RadiativeRootTree::createTree(const std::string filename)
   bmmgTree_->Branch("flightLengthError_kinFit", &flightLengthError_kinFit_, "flightLengthError_kinFit/D");
   bmmgTree_->Branch("isolation_kinFit", &isolation_kinFit_, "isolation_kinFit/D");
   bmmgTree_->Branch("chi2_kinFit", &chi2_kinFit_, "chi2_kinFit/D");
-  bmmgTree_->Branch("ndof_kinFit", &ndof_kinFit_, "ndof_kinFit/I");
+  bmmgTree_->Branch("ndof_kinFit", &ndof_kinFit_, "ndof_kinFit/D");
 }
 
 RadiativeRootTree::~RadiativeRootTree()

@@ -66,7 +66,7 @@ public:
 	double flightLengthError_kinFit_;
 	double isolation_kinFit_;
 	double chi2_kinFit_;
-	int ndof_kinFit_;
+	double ndof_kinFit_;
 
 
 	// arrays
