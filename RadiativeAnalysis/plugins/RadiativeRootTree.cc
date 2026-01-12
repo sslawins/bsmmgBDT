@@ -44,6 +44,18 @@ void RadiativeRootTree::createTree(const std::string filename)
   bmmgTree_->Branch("flightLength_p4sum", &flightLength_p4sum_, "flightLength_p4sum/D");
   bmmgTree_->Branch("flightLengthError_p4sum", &flightLengthError_p4sum_, "flightLengthError_p4sum/D");
   bmmgTree_->Branch("isolation_p4sum", &isolation_p4sum_, "isolation_p4sum/D");
+  bmmgTree_->Branch("mumuChi2", &mumuChi2_, "mumuChi2/D");
+  bmmgTree_->Branch("mumuNdof", &mumuNdof_, "mumuNdof/D");
+
+  bmmgTree_->Branch("invMass_kinFit", &invMass_kinFit_, "invMass_kinFit/D");
+  bmmgTree_->Branch("pointingAngle_kinFit", &pointingAngle_kinFit_, "pointingAngle_kinFit/D");
+  bmmgTree_->Branch("pointingAngleXY_kinFit", &pointingAngleXY_kinFit_, "pointingAngleXY_kinFit/D");
+  bmmgTree_->Branch("impactParameter_kinFit", &impactParameter_kinFit_, "impactParameter_kinFit/D");
+  bmmgTree_->Branch("flightLength_kinFit", &flightLength_kinFit_, "flightLength_kinFit/D");
+  bmmgTree_->Branch("flightLengthError_kinFit", &flightLengthError_kinFit_, "flightLengthError_kinFit/D");
+  bmmgTree_->Branch("isolation_kinFit", &isolation_kinFit_, "isolation_kinFit/D");
+  bmmgTree_->Branch("chi2_kinFit", &chi2_kinFit_, "chi2_kinFit/D");
+  bmmgTree_->Branch("ndof_kinFit", &ndof_kinFit_, "ndof_kinFit/I");
 }
 
 RadiativeRootTree::~RadiativeRootTree()
@@ -86,6 +98,18 @@ void RadiativeRootTree::resetEntries()
   flightLength_p4sum_ = -9999999;
   flightLengthError_p4sum_ = -9999999;
   isolation_p4sum_ = -9999999;
+  mumuChi2_ = -9999999;
+  mumuNdof_ = -9999999;
+
+  invMass_kinFit_ = -9999999;
+  pointingAngle_kinFit_ = -9999999;
+  pointingAngleXY_kinFit_ = -9999999;
+  impactParameter_kinFit_ = -9999999;
+  flightLength_kinFit_ = -9999999;
+  flightLengthError_kinFit_ = -9999999;
+  isolation_kinFit_ = -9999999;
+  chi2_kinFit_ = -9999999;
+  ndof_kinFit_ = -9999999;
 }
 
 
@@ -140,5 +164,17 @@ void RadiativeRootTree::setBranchAddresses(){
   bmmgTree_->SetBranchAddress("flightLength_p4sum", &flightLength_p4sum_);
   bmmgTree_->SetBranchAddress("flightLengthError_p4sum", &flightLengthError_p4sum_);
   bmmgTree_->SetBranchAddress("isolation_p4sum", &isolation_p4sum_);
+  bmmgTree_->SetBranchAddress("mumuChi2", &mumuChi2_);
+  bmmgTree_->SetBranchAddress("mumuNdof", &mumuNdof_);
+
+  bmmgTree_->SetBranchAddress("invMass_kinFit", &invMass_kinFit_);
+  bmmgTree_->SetBranchAddress("pointingAngle_kinFit", &pointingAngle_kinFit_);
+  bmmgTree_->SetBranchAddress("pointingAngleXY_kinFit", &pointingAngleXY_kinFit_);
+  bmmgTree_->SetBranchAddress("impactParameter_kinFit", &impactParameter_kinFit_);
+  bmmgTree_->SetBranchAddress("flightLength_kinFit", &flightLength_kinFit_);
+  bmmgTree_->SetBranchAddress("flightLengthError_kinFit", &flightLengthError_kinFit_);
+  bmmgTree_->SetBranchAddress("isolation_kinFit", &isolation_kinFit_);
+  bmmgTree_->SetBranchAddress("chi2_kinFit", &chi2_kinFit_);
+  bmmgTree_->SetBranchAddress("ndof_kinFit", &ndof_kinFit_);
 
 }

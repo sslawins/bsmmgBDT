@@ -54,6 +54,19 @@ public:
 	double flightLength_p4sum_;
 	double flightLengthError_p4sum_;
 	double isolation_p4sum_;
+	double mumuChi2_;
+	double mumuNdof_;
+
+	// variables from the kinematic fit
+	double invMass_kinFit_;
+	double pointingAngle_kinFit_;
+	double pointingAngleXY_kinFit_;
+	double impactParameter_kinFit_;
+	double flightLength_kinFit_;
+	double flightLengthError_kinFit_;
+	double isolation_kinFit_;
+	double chi2_kinFit_;
+	int ndof_kinFit_;
 
 
 	// arrays

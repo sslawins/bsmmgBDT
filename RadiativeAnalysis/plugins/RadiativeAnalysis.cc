@@ -47,6 +47,9 @@
 #include "RecoVertex/KinematicFitPrimitives/interface/KinematicParticleFactoryFromTransientTrack.h"
 #include "RecoVertex/KinematicFit/interface/KinematicParticleVertexFitter.h"
 #include "RecoVertex/KinematicFitPrimitives/interface/RefCountedKinematicTree.h"
+#include "RecoVertex/KinematicFitPrimitives/interface/MultiTrackKinematicConstraint.h"
+#include "RecoVertex/KinematicFit/interface/MultiTrackPointingKinematicConstraint.h"
+#include "RecoVertex/KinematicFit/interface/KinematicConstrainedVertexFitter.h"
 
 
 
@@ -303,7 +306,7 @@ void RadiativeAnalysis::analyze(
   //
   reco::Candidate::LorentzVector p4sum = mu1.p4() + mu2.p4() + pho.p4();
   math::XYZVectorD p3sum(p4sum.px(), p4sum.py(), p4sum.pz());
-  math::XYZVectorD pv2sv = PV.position() - SVmm.position();
+  math::XYZVectorD pv2sv = SVmm.position() - PV.position();
 
   bmmgRootTree_->invMass_p4sum_ = p4sum.mass();
 
@@ -323,7 +326,14 @@ void RadiativeAnalysis::analyze(
   // isolation
   bmmgRootTree_->isolation_p4sum_ = TrainingVariables::isolation(p4sum, mu1, mu2, patPackedCandidates, pvIndicesSortedByPCADist[0], 0.7, 0.95);
 
-/*
+  bmmgRootTree_->mumuChi2_ = SVmm.chi2();
+  bmmgRootTree_->mumuNdof_ = SVmm.ndof();
+
+
+
+
+  ////////////////
+  //
   // kinematc fit of 2 muons and the photon
   //
 
@@ -390,27 +400,147 @@ void RadiativeAnalysis::analyze(
 
   // do the kinematic fit
   //
-  RefCountedKinematicParticle mu1KP = muonKinematicParticles.at(0);
-  RefCountedKinematicParticle mu2KP = muonKinematicParticles.at(1);
-  RefCountedKinematicParticle phoKP = photonKinematicParticle;
 
-  std::vector<RefCountedKinematicParticle> allParticles;
-  allParticles.push_back(mu1KP);
-  allParticles.push_back(mu2KP);
-  allParticles.push_back(phoKP);
+  for(int i = 0; i < 1; i++) // just to allow 'continue' statements
+  {
+    if(muonKinematicParticles.size() < 2) continue;
+
+    RefCountedKinematicParticle mu1KP = muonKinematicParticles.at(0);
+    RefCountedKinematicParticle mu2KP = muonKinematicParticles.at(1);
+    RefCountedKinematicParticle phoKP = photonKinematicParticle;
+
+    std::vector<RefCountedKinematicParticle> allParticles;
+    allParticles.push_back(mu1KP);
+    allParticles.push_back(mu2KP);
+    allParticles.push_back(phoKP);
 
 
-  KinematicParticleVertexFitter fitter;
-  cout << "Fitting" << endl;
-  RefCountedKinematicTree vertexFitTree = fitter.fit(allParticles);
+    KinematicParticleVertexFitter fitter;
+    cout << "Fitting" << endl;
+    RefCountedKinematicTree vertexFitTree = fitter.fit(allParticles);
 
-  if (!vertexFitTree->isValid()) return;
-  // get the fitted particle and vertex
-  vertexFitTree->movePointerToTheTop();
-  RefCountedKinematicParticle fitParticle = vertexFitTree->currentParticle();
-  RefCountedKinematicVertex fitVertex = vertexFitTree->currentDecayVertex();
-  if (!fitVertex->vertexIsValid()) return;
-*/
+    if (!vertexFitTree->isValid()) continue;
+    // get the fitted particle and vertex
+    vertexFitTree->movePointerToTheTop();
+    RefCountedKinematicParticle fitParticle = vertexFitTree->currentParticle();
+    RefCountedKinematicVertex fitVertex = vertexFitTree->currentDecayVertex();
+    if (!fitVertex->vertexIsValid()) continue;
+
+
+    /////////////////////
+    // try global fit
+    /////////////////////
+    vector<RefCountedKinematicParticle> allParticlesGlobal;
+    vertexFitTree->movePointerToTheTop();
+    vertexFitTree->movePointerToTheFirstChild();
+    RefCountedKinematicParticle mu1Global = vertexFitTree->currentParticle();
+    FreeTrajectoryState fts0(mu1Global->currentState().globalPosition(), mu1Global->currentState().globalMomentum(), mu1Global->currentState().particleCharge(), &field);
+    AlgebraicSymMatrix66 muonCov;
+    AlgebraicSymMatrix77 muonCov77 = mu1Global->currentState().kinematicParametersError().matrix();
+    for (int i = 0; i < 6; i++)
+    {
+      for (int j = 0; j < 6; j++)
+      {
+        muonCov(i, j) = muonCov77(i, j);
+      }
+    }
+    CartesianTrajectoryError muonErr(muonCov);
+    fts0.setCartesianError(muonErr);
+    reco::TransientTrack muonTTGlobal = trackBuilder.build(fts0);
+    float sigma = 0.001;
+    mu1Global = pFactory.particle(muonTTGlobal, mu1Global->currentState().mass(), float(0), float(0), sigma);
+    allParticlesGlobal.push_back(mu1Global);
+
+    vertexFitTree->movePointerToTheNextChild();
+    RefCountedKinematicParticle mu2Global = vertexFitTree->currentParticle();
+    FreeTrajectoryState fts2(mu2Global->currentState().globalPosition(), mu2Global->currentState().globalMomentum(), mu2Global->currentState().particleCharge(), &field);
+    AlgebraicSymMatrix66 muonCov2;
+    AlgebraicSymMatrix77 muonCov77_2 = mu2Global->currentState().kinematicParametersError().matrix();
+    for (int i = 0; i < 6; i++)
+    {
+      for (int j = 0; j < 6; j++)
+      {
+        muonCov2(i, j) = muonCov77_2(i, j);
+      }
+    }
+    CartesianTrajectoryError muonErr2(muonCov2);
+    fts2.setCartesianError(muonErr2);
+    reco::TransientTrack muonTTGlobal2 = trackBuilder.build(fts2);
+    mu2Global = pFactory.particle(muonTTGlobal2, mu2Global->currentState().mass(), float(0), float(0), sigma);
+    allParticlesGlobal.push_back(mu2Global);
+
+    vertexFitTree->movePointerToTheNextChild();
+    RefCountedKinematicParticle phoGlobal = vertexFitTree->currentParticle();
+    FreeTrajectoryState fts3(phoGlobal->currentState().globalPosition(), phoGlobal->currentState().globalMomentum(), phoGlobal->currentState().particleCharge(), &field);
+    AlgebraicSymMatrix77 photonCov77 = phoGlobal->currentState().kinematicParametersError().matrix();
+    for (int i = 0; i < 6; i++)
+    {
+      for (int j = 0; j < 6; j++)
+      {
+        photonCov(i, j) = photonCov77(i, j);
+      }
+    }
+    photonErr = CartesianTrajectoryError(photonCov);
+    fts3.setCartesianError(photonErr);
+    reco::TransientTrack phoTTGlobal = trackBuilder.build(fts3);
+    float sigma3 = 0.001;
+    phoGlobal = pFactory.particle(phoTTGlobal, phoGlobal->currentState().mass(), float(0), float(0), sigma3);
+
+    allParticlesGlobal.push_back(phoGlobal);
+
+    vertexFitTree->movePointerToTheTop();
+
+    // create the constraint
+    
+    MultiTrackKinematicConstraint* multiPointingConstraint = new MultiTrackPointingKinematicConstraint(vtx);
+    KinematicConstrainedVertexFitter constrainedFitter;
+    RefCountedKinematicTree vertexFitTreeGlobal = constrainedFitter.fit(allParticlesGlobal, multiPointingConstraint);
+    if (!vertexFitTreeGlobal->isValid()) continue;
+    // get the fitted particle and vertex
+    vertexFitTreeGlobal->movePointerToTheTop();
+    RefCountedKinematicParticle fitParticleGlobal = vertexFitTreeGlobal->currentParticle();
+    RefCountedKinematicVertex fitVertexGlobal = vertexFitTreeGlobal->currentDecayVertex();
+    if (!fitVertexGlobal->vertexIsValid()) continue;
+
+    // fill the variables
+    //
+    // invariant mass
+    bmmgRootTree_->invMass_kinFit_ = fitParticleGlobal->currentState().mass();
+
+    // pointing angle
+    math::XYZVectorD p3KinFit(fitParticleGlobal->currentState().globalMomentum().x(),
+                           fitParticleGlobal->currentState().globalMomentum().y(),
+                           fitParticleGlobal->currentState().globalMomentum().z());
+    math::XYZPoint svKinFit(fitVertexGlobal->position().x(),
+                              fitVertexGlobal->position().y(),
+                              fitVertexGlobal->position().z());
+    math::XYZVectorD pv2svKinFit = svKinFit - PV.position();
+    bmmgRootTree_->pointingAngle_kinFit_ = TrainingVariables::pointingAngle(pv2svKinFit, p3KinFit);
+    bmmgRootTree_->pointingAngleXY_kinFit_ = TrainingVariables::pointingAngle(pv2svKinFit, p3KinFit, true);
+
+    // impact parameter
+    bmmgRootTree_->impactParameter_kinFit_ = TrainingVariables::impactParameter(PV.position(), svKinFit, p3KinFit);
+
+    // flight length
+    VertexDistance3D distance3DKinFit;
+    auto flightDistanceKinFit = distance3DKinFit.distance(PV, fitVertexGlobal->vertexState());
+    bmmgRootTree_->flightLength_kinFit_ = flightDistanceKinFit.value();
+    bmmgRootTree_->flightLengthError_kinFit_ = flightDistanceKinFit.error();
+
+    // isolation
+    reco::Candidate::LorentzVector p4KinFit(fitParticleGlobal->currentState().globalMomentum().x(),
+                                        fitParticleGlobal->currentState().globalMomentum().y(),
+                                        fitParticleGlobal->currentState().globalMomentum().z(),
+                                        fitParticleGlobal->currentState().kinematicParameters().energy());
+    bmmgRootTree_->isolation_kinFit_ = TrainingVariables::isolation(p4KinFit, mu1, mu2, patPackedCandidates, pvIndicesSortedByPCADist[0], 0.7, 0.95);
+
+    // chi2 and ndof
+    bmmgRootTree_->chi2_kinFit_ = fitVertexGlobal->chiSquared();
+    bmmgRootTree_->ndof_kinFit_ = fitVertexGlobal->degreesOfFreedom();
+
+
+  }  // end of the kinematic fit
+
 
   bmmgRootTree_->fill();
   cout <<"*** Analyze event: " << ev.id() <<" analysed event count:" << ++theEventCount << endl;
