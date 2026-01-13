@@ -26,7 +26,7 @@ config.Data.lumiMask = '/eos/user/c/cmsdqm/www/CAF/certification/Collisions22/Ce
 
 
 config.Site.storageSite = 'T3_CH_CERNBOX'
-config.Site.whitelist = ['T2_FI_HIP']
+# config.Site.whitelist = ['T2_FI_HIP']
 config.Data.outLFNDirBase = '/store/user/sslawins/mini-13-01-26'
 
 datasets = [
@@ -36,3 +36,23 @@ datasets = [
     '/ParkingDoubleMuonLowMass0/Run2022F-PromptReco-v1/MINIAOD',
     '/ParkingDoubleMuonLowMass0/Run2022G-PromptReco-v1/MINIAOD'
 ]
+
+sites = [
+    'T2_US_UCSD',
+    'T1_DE_KIT',
+    'T2_US_Vanderbilt',
+    'T2_US_Nebraska',
+    'T2_US_Nebraska'
+]
+
+for i in range(len(datasets)):
+    shortname = datasets[i].split('/')[2] + '_' + datasets[i].split('/')[1]
+    config.Data.inputDataset = datasets[i]
+    config.Site.whitelist = [sites[i]]
+    config.General.requestName = shortname + '_bsmmg'
+    config.Data.outputDatasetTag = shortname
+    try:
+        crabCommand('submit', config = config)
+    except Exception as e:
+        print('Failed to submit CRAB job for dataset %s' % (datasets[i]))
+        print(e)
