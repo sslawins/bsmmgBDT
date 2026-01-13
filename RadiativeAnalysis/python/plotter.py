@@ -4,25 +4,34 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 import uproot as up
 
-signalPath = "../test/ntuple.root"
+signalPath = "../test/ntuple_sig.root"
+backgroundPath = "/eos/user/s/sslawins/mini-13-01-26/ParkingDoubleMuonLowMass0/E/260113_033344/0000/ntupleE.root"
 output = "plots"
 # Limit to first N entries for testing
-nEntries = 10000
+nEntries = 1000
 
 sFile = up.open(signalPath)
+bFile = up.open(backgroundPath)
 
 sTree = sFile["BMMGTree"]
+bTree = bFile["BMMGTree"]
 
 sDf = sTree.arrays(library="pd")
+bDf = bTree.arrays(library="pd")
+
+sDf = sDf.head(nEntries)
+bDf = bDf.head(nEntries)
+
 
 branches = sDf.columns
 
 print("Available branches:", branches)
 
-def plot_variable(signal_df, variable, bins=50, range=None, output_dir="plots"):
+def plot_variable(sig_df, bkg_df, variable, bins=50, range=None, output_dir="plots"):
     print(f"Plotting variable: {variable}")
     plt.figure(figsize=(10, 6))
-    sns.histplot(signal_df, x=variable, stat="probability", binrange=range, bins=bins, label='Signal')
+    sns.histplot(sig_df, x=variable, stat="probability", binrange=range, bins=bins, label='signal')
+    sns.histplot(bkg_df, x=variable, stat="probability", binrange=range, bins=bins, label='background')
     plt.xlabel(variable)
     plt.ylabel('Density')
     plt.title(f'{variable}')
@@ -31,8 +40,8 @@ def plot_variable(signal_df, variable, bins=50, range=None, output_dir="plots"):
     plt.savefig(f"{output_dir}/{variable}.png")
     plt.close()
 
-for branch in branches:
-    plot_variable(sDf.head(nEntries), branch, bins=50, output_dir=output)
+for variable in branches:
+    plot_variable(sDf, bDf, variable, bins=50, output_dir=output)
 
 # define specific plots with custom ranges if needed
 plots = {
@@ -42,4 +51,4 @@ plots = {
 }
 
 for variable, range_vals in plots.items():
-    plot_variable(sDf.head(nEntries), variable, bins=50, range=range_vals, output_dir=output)
+    plot_variable(sDf, bDf, variable, bins=50, range=range_vals, output_dir=output)
