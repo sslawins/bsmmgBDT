@@ -6,6 +6,7 @@ import uproot as up
 import xgboost as xgb
 import sklearn
 from sklearn.metrics import roc_curve, auc, accuracy_score
+from datetime import datetime
 
 signalPath = "../test/ntuple_sig.root"
 backgroundPath = "/eos/user/s/sslawins/mini-13-01-26/ParkingDoubleMuonLowMass0/E/260113_033344/0000/ntupleE.root"
@@ -28,6 +29,11 @@ bDf = bDf.query("triggerBit == 1")
 
 # apply mass window
 bDf = bDf.query("(invMass_p4sum > 4.8 and invMass_p4sum < 5.2) or (invMass_p4sum > 5.7 and invMass_p4sum < 6.1)")
+
+# balance signal and background for training
+# min_size = min(sDf.shape[0], bDf.shape[0])
+# sDf = sDf.sample(n=min_size, random_state=42)
+# bDf = bDf.sample(n=min_size, random_state=42)
 
 print("signal examples: ", sDf.shape[0])
 print("background examples: ", bDf.shape[0])
@@ -67,7 +73,7 @@ df_mc = pd.concat([sDf, bDf], ignore_index=True)
 
 # train test split
 df_train, df_test, y_train, y_test = sklearn.model_selection.train_test_split(df_mc[columns], df_mc['label'], 
-                                                                            train_size=0.9, test_size=0.1, random_state=42)
+                                                                            train_size=0.7, random_state=datetime.now().microsecond)
 
 # Model training and application
 
@@ -75,7 +81,7 @@ df_train, df_test, y_train, y_test = sklearn.model_selection.train_test_split(df
 xgb_params = {'objective': 'binary:logistic', 
               'tree_method': 'hist',
               'n_jobs': 3,
-              'random_state': 42}
+              'random_state': datetime.now().microsecond}
 
 #Simple model
 #hyperparams = {'max_depth': 2,
@@ -90,7 +96,8 @@ hyperparams = {'max_depth': 5,
                'n_estimators': 500,
                'min_child_weight': 3,
                'subsample': 0.8,
-               'colsample_bytree': 0.8}
+               'colsample_bytree': 0.8,
+               'eval_metric': ['error', 'auc', 'logloss']}
 
 #Overtrained
 #hyperparams = {'max_depth': 13,
@@ -114,7 +121,34 @@ params = {**xgb_params, **hyperparams}
 simple_model = xgb.XGBClassifier(**params)
 
 #train the model
-simple_model.fit(df_train[columns], y_train)
+simple_model.fit(df_train[columns], y_train, eval_set=[(df_train[columns], y_train), (df_test[columns], y_test)], verbose=100)
+
+history = simple_model.evals_result()
+
+
+
+def plot_history(history, metric, output_dir=output):
+    train_history = history['validation_0']
+    test_history = history['validation_1']
+    fig, axes = plt.subplots(1, 2, figsize=(10, 5))
+
+    axes[0].plot(train_history[metric], label='train')
+    axes[0].plot(test_history[metric], label='test')
+    axes[0].set_title(metric)
+    axes[0].legend()
+
+    axes[1].plot(train_history[metric], label='train')
+    axes[1].plot(test_history[metric], label='test')
+    axes[1].set_title(metric)
+    axes[1].legend()
+    axes[1].set_yscale('log')
+
+    fig.tight_layout()
+    plt.savefig(f'{output_dir}/{metric}_history.png')
+
+plot_history(history, 'logloss', output_dir=output)
+
+
 
 #apply the model on the test set
 y_test_pred = simple_model.predict(df_test[columns], output_margin=True)
