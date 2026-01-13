@@ -19,6 +19,10 @@ bTree = bFile["BMMGTree"]
 sDf = sTree.arrays(library="pd")
 bDf = bTree.arrays(library="pd")
 
+# apply trigger requirement
+sDf = sDf.query("triggerBit == 1")
+bDf = bDf.query("triggerBit == 1")
+
 # apply mass window
 bDf = bDf.query("(invMass_p4sum > 4.8 and invMass_p4sum < 5.2) or (invMass_p4sum > 5.7 and invMass_p4sum < 6.1)")
 
@@ -64,3 +68,9 @@ plots = {
 
 for variable, range_vals in plots.items():
     plot_variable(sDf, bDf, variable, bins=50, range=range_vals, output_dir=output)
+
+for variable in branches:
+    if variable in plots.keys():
+        continue
+    else:
+        plot_variable(sDf, bDf, variable, bins=50, output_dir=output)
