@@ -57,6 +57,29 @@ double isolation(const reco::Candidate::LorentzVector& candidateP4,
     return candidateP4.pt() / (candidateP4.pt() + sumPt);
 }
 
+double isolation(const reco::Candidate::LorentzVector& candidateP4,
+                 const reco::Muon& mu1,
+                 const reco::Muon& mu2,
+                 const std::vector<reco::PFCandidate>& packedCandidates,
+                 int pvIndex,
+                 double drMax, double ptMin)
+{
+    double sumPt = 0.0;
+    for (const auto& pfc : packedCandidates) {
+        double dR = reco::deltaR(candidateP4, pfc.p4());
+        double mu1dR = reco::deltaR(mu1.p4(), pfc.p4());
+        double mu2dR = reco::deltaR(mu2.p4(), pfc.p4());
+        // exclude muon tracks
+        if (pfc.charge() == 0) continue;
+        if (pfc.pt() < ptMin) continue;
+        if (mu1dR < 0.01 || mu2dR < 0.01) continue;
+        if (dR > drMax) continue;
+        sumPt += pfc.pt();
+        
+    }
+    return candidateP4.pt() / (candidateP4.pt() + sumPt);
+}
+
 
 }
 

@@ -99,28 +99,31 @@ public:
   virtual void analyze(const edm::Event&, const edm::EventSetup&);
   virtual void endJob();
   math::XYZPoint pca(math::XYZPoint pv, math::XYZPoint sv, math::XYZVectorD pMuMu);
-
+  bool isSameDecay(const std::vector<int>&, const std::vector<int>&);
 
 private:
 
   edm::ParameterSet theConfig;
   unsigned int theEventCount;
 
+  edm::EDGetTokenT < vector<reco::GenParticle> > theGenParticleToken;
   edm::EDGetTokenT < vector<reco::Muon> > theMuonToken;
   edm::EDGetTokenT < vector<reco::Photon> > thePhotonToken;
-  edm::EDGetTokenT < vector<pat::PackedCandidate> > thePackedCandidateToken;
+  edm::EDGetTokenT < vector<reco::PFCandidate> > thePackedCandidateToken;
   edm::EDGetTokenT < vector<reco::Vertex> > theVertexToken;
   edm::EDGetTokenT < edm::TriggerResults > theTriggerResultsToken;
 
   edm::ESGetToken <TransientTrackBuilder, TransientTrackRecord> theTransientTrackBuilderToken;
-  edm::EDGetTokenT<EcalRecHitCollection> ebRecHitsToken_;
-  edm::EDGetTokenT<EcalRecHitCollection> eeRecHitsToken_;
+  // edm::EDGetTokenT<EcalRecHitCollection> ebRecHitsToken_;
+  // edm::EDGetTokenT<EcalRecHitCollection> eeRecHitsToken_;
   edm::ESGetToken<MagneticField, IdealMagneticFieldRecord> m_fieldToken;
   unique_ptr<EcalClusterLazyToolsBase::ESGetTokens> esGetTokens;
 
   RadiativeRootTree* bmmgRootTree_;
   std::string outputFile_;
   MuonMVAID* muonMVAIDProducer;
+
+  std::vector<int> MuMuG = {22, 13, -13};
 };
 
 math::XYZPoint RadiativeAnalysisAOD::pca(math::XYZPoint pv, math::XYZPoint sv, math::XYZVectorD pMuMu){
@@ -138,15 +141,16 @@ RadiativeAnalysisAOD::RadiativeAnalysisAOD(const edm::ParameterSet& conf)
 {
   cout <<" CTORXX" << endl;
 
+  theGenParticleToken = consumes< vector<reco::GenParticle>  >( edm::InputTag("genParticles"));
   theMuonToken = consumes< vector<reco::Muon>  >( edm::InputTag("muons"));
   thePhotonToken = consumes< vector<reco::Photon>  >( edm::InputTag("photons"));
   thePackedCandidateToken = consumes< vector<reco::PFCandidate>  >( edm::InputTag("particleFlow"));
-  theVertexToken = consumes< vector<reco::Vertex>  >( edm::InputTag("offlineSlimmedPrimaryVertices"));
+  theVertexToken = consumes< vector<reco::Vertex>  >( edm::InputTag("offlinePrimaryVertices"));
   theTriggerResultsToken = consumes<edm::TriggerResults>(edm::InputTag("TriggerResults", "", "HLT"));
 
   theTransientTrackBuilderToken = esConsumes(edm::ESInputTag("", "TransientTrackBuilder"));
-  ebRecHitsToken_ = consumes<EcalRecHitCollection>(edm::InputTag("reducedEgamma", "reducedEBRecHits", "RECO"));
-  eeRecHitsToken_ = consumes<EcalRecHitCollection>(edm::InputTag("reducedEgamma", "reducedEERecHits", "RECO"));
+  // ebRecHitsToken_ = consumes<EcalRecHitCollection>(edm::InputTag("reducedEgamma", "reducedEBRecHits", "RECO"));
+  // eeRecHitsToken_ = consumes<EcalRecHitCollection>(edm::InputTag("reducedEgamma", "reducedEERecHits", "RECO"));
   m_fieldToken = esConsumes<MagneticField, IdealMagneticFieldRecord>();
   esGetTokens = make_unique<EcalClusterLazyToolsBase::ESGetTokens>(consumesCollector());
 
@@ -156,6 +160,18 @@ RadiativeAnalysisAOD::RadiativeAnalysisAOD(const edm::ParameterSet& conf)
 RadiativeAnalysisAOD::~RadiativeAnalysisAOD()
 {
   cout <<" DTOR" << endl;
+}
+
+bool RadiativeAnalysisAOD::isSameDecay(const std::vector<int>& dec1, const std::vector<int>& dec2) {
+    
+    if (dec1.size() != dec2.size()) {
+        return false; 
+    }
+
+    std::set<int> dec1Set(dec1.begin(), dec1.end());
+    std::set<int> dec2Set(dec2.begin(), dec2.end());
+
+    return dec1Set == dec2Set;
 }
 
 
@@ -183,20 +199,94 @@ void RadiativeAnalysisAOD::analyze(
     const edm::Event& ev, const edm::EventSetup& es)
 {
   std::cout << " -------------------------------- HERE RadiativeAnalysisAOD::analyze "<< std::endl;
-
-  const std::vector<reco::Muon> & patMuons = ev.get(theMuonToken);
-  const std::vector<reco::Photon> & patPhotons = ev.get(thePhotonToken);
-  const std::vector<pat::PackedCandidate> & patPackedCandidates = ev.get(thePackedCandidateToken);
+  const std::vector<reco::GenParticle> & genPar = ev.get(theGenParticleToken);
+  const std::vector<reco::Muon> & patMuonsFull = ev.get(theMuonToken);
+  const std::vector<reco::Photon> & patPhotonsFull = ev.get(thePhotonToken);
+  const std::vector<reco::PFCandidate> & patPackedCandidates = ev.get(thePackedCandidateToken);
   const std::vector<reco::Vertex> & patVertices = ev.get(theVertexToken);
 
   // vertex fitting
   const TransientTrackBuilder trackBuilder = es.getData(theTransientTrackBuilderToken);
   auto const& field = es.getData(m_fieldToken);
-  EcalClusterLazyTools lazyTools(ev, esGetTokens->get(es), ebRecHitsToken_, eeRecHitsToken_);
+  // EcalClusterLazyTools lazyTools(ev, esGetTokens->get(es), ebRecHitsToken_, eeRecHitsToken_);
 
   //trigger info
   const edm::TriggerResults & triggerResults = ev.get(theTriggerResultsToken);
   edm::TriggerNames triggerNames = ev.triggerNames(triggerResults);
+
+  ///// reco matching
+  vector<const reco::Candidate*> genMuons;
+  vector<const reco::Candidate*> genPhotons;
+  for(const auto& genP : genPar)
+  {
+    if (abs(genP.pdgId()) == 531)
+    {
+      vector<int> daughters;
+      for(unsigned int i=0; i < genP.numberOfDaughters(); i++)
+      {
+        daughters.push_back(genP.daughter(i)->pdgId());
+      }
+      if(isSameDecay(daughters, MuMuG))
+      {
+        for(unsigned int i=0; i < genP.numberOfDaughters(); i++)
+        {
+          if(abs(genP.daughter(i)->pdgId()) == 13) genMuons.push_back(genP.daughter(i));
+          if(abs(genP.daughter(i)->pdgId()) == 22) genPhotons.push_back(genP.daughter(i));
+        }
+      }
+    }
+  }
+
+    // reco muon matching
+  vector<reco::Muon> patMuons;
+  vector<const reco::Candidate*> genMatchedMuons;
+  for (const reco::Candidate* genMu : genMuons)
+  {
+    float minDR = 10;
+    const reco::Muon* bestMatchedMuon;
+    bool matched = false;
+    for (const auto& recoMu : patMuonsFull)
+    {
+      float dR = reco::deltaR(recoMu, *genMu);
+      if (dR < minDR)
+      {
+        minDR = dR;
+        bestMatchedMuon = &recoMu;
+        matched = true;
+      }
+    }
+    if (matched && minDR < 0.01)
+    {
+      patMuons.push_back(reco::Muon(*bestMatchedMuon));
+      genMatchedMuons.push_back(genMu);
+    }
+  }
+
+    // reco photon matching
+  vector<reco::Photon> patPhotons;
+  vector<const reco::Candidate*> genMatchedPhotons;
+  for (const reco::Candidate* genPh : genPhotons)
+  {
+    float minDR = 10;
+    const reco::Photon* bestMatchedPhoton;
+    bool matched = false;
+    for (const auto& recoPh : patPhotonsFull)
+    {
+      float dR = reco::deltaR(recoPh, *genPh);
+      if (dR < minDR)
+      {
+        minDR = dR;
+        bestMatchedPhoton = &recoPh;
+        matched = true;
+      }
+    }
+    if (matched && minDR < 0.02)
+    {
+      patPhotons.push_back(reco::Photon(*bestMatchedPhoton));
+      genMatchedPhotons.push_back(genPh);
+    }
+  }
+
 
   /////
   /////
