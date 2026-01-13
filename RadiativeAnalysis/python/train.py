@@ -108,8 +108,23 @@ hyperparams = {'max_depth': 5,
       #         'subsample': 0.74,
        #        'colsample_bytree': 0.57}
 
+mmparams = {
+    'colsample_bytree': 1.0,
+    'eval_metric': 'auc',
+    # 'scale_pos_weight': 0.894066298970071,
+    'min_child_weight': 1e-5,
+    'subsample': 0.6,
+    'eta': 0.6,
+    'objective': 'binary:logistic',
+    'alpha': 8.0,
+    'max_depth': 10,
+    'gamma': 2.0,
+    'lambda': 1.0
+}
 
-params = {**xgb_params, **hyperparams}
+
+# params = {**xgb_params, **hyperparams}
+params = {**mmparams}
 
 # max_depth = Maximum depth of a tree
 # learning_rate = Shrinks the feature weights to make the boosting process more conservative
@@ -144,9 +159,9 @@ def plot_history(history, metric, output_dir=output):
     axes[1].set_yscale('log')
 
     fig.tight_layout()
-    plt.savefig(f'{output_dir}/{metric}_history.png')
+    plt.savefig(f'{output_dir}/history.png')
 
-plot_history(history, 'logloss', output_dir=output)
+plot_history(history, 'auc', output_dir=output)
 
 
 
