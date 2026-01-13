@@ -224,7 +224,7 @@ void RadiativeAnalysis::analyze(
     if (mvaID > 0.83) nTightMuons++;
   }
   bmmgRootTree_->nTightMuons_ = nTightMuons;
-/*
+
   // sort muon indices by their MVA ID
   // skip events with less than 2 muons
   if (patMuons.size() < 2) return;
@@ -334,9 +334,9 @@ void RadiativeAnalysis::analyze(
   bmmgRootTree_->mumuChi2_ = SVmm.chi2();
   bmmgRootTree_->mumuNdof_ = SVmm.ndof();
 
-*/
 
-/*
+
+
   ////////////////
   //
   // kinematc fit of 2 muons and the photon
@@ -548,7 +548,7 @@ void RadiativeAnalysis::analyze(
     delete covPtr;
 
 
-  }  // end of the kinematic fit*/
+  }  // end of the kinematic fit
 
 
   bmmgRootTree_->fill();
