@@ -29,14 +29,7 @@ bDf = bDf.query("triggerBit == 1")
 
 # apply mass window
 bDf = bDf.query("(invMass_p4sum > 4.8 and invMass_p4sum < 5.2) or (invMass_p4sum > 5.7 and invMass_p4sum < 6.1)")
-
-# balance signal and background for training
-# min_size = min(sDf.shape[0], bDf.shape[0])
-# sDf = sDf.sample(n=min_size, random_state=42)
-# bDf = bDf.sample(n=min_size, random_state=42)
-
-print("signal examples: ", sDf.shape[0])
-print("background examples: ", bDf.shape[0])
+sDf = sDf.query("invMass_p4sum > 5.2 and invMass_p4sum < 5.7")
 
 # add flight length significance and chi2/ndof
 
@@ -49,6 +42,28 @@ sDf["chi2byNdof_p4sum"] = sDf["mumuChi2"]/sDf["mumuNdof"]
 bDf["chi2byNdof_p4sum"] = bDf["mumuChi2"]/bDf["mumuNdof"]
 sDf["chi2byNdof_kinFit"] = sDf["chi2_kinFit"]/sDf["ndof_kinFit"]
 bDf["chi2byNdof_kinFit"] = bDf["chi2_kinFit"]/bDf["ndof_kinFit"]
+
+cuts = {
+    "flightLength_p4sum": [0, 20],
+    "flightLengthSig_p4sum": [0, 100],
+    "impactParameter_p4sum": [0, 10],
+    "pointingAngle_p4sum": [0, 3.14],
+    "pointingAngleXY_p4sum": [0, 3.14],
+    "isolation_p4sum": [0, 1],
+    "chi2byNdof_p4sum": [0, 100],
+}
+
+for var, (low, high) in cuts.items():
+    sDf = sDf.query(f"{var} >= {low} and {var} <= {high}")
+    bDf = bDf.query(f"{var} >= {low} and {var} <= {high}")
+
+# balance signal and background for training
+min_size = min(sDf.shape[0], bDf.shape[0])
+sDf = sDf.sample(n=min_size, random_state=42)
+bDf = bDf.sample(n=min_size, random_state=42)
+
+print("signal examples: ", sDf.shape[0])
+print("background examples: ", bDf.shape[0])
 
 # add labels
 sDf["label"] = 1
@@ -97,6 +112,8 @@ hyperparams = {'max_depth': 5,
                'min_child_weight': 3,
                'subsample': 0.8,
                'colsample_bytree': 0.8,
+               'lambda': 10.0,
+               'early_stopping_rounds': 5,
                'eval_metric': ['error', 'auc', 'logloss']}
 
 #Overtrained
@@ -123,8 +140,8 @@ mmparams = {
 }
 
 
-# params = {**xgb_params, **hyperparams}
-params = {**mmparams}
+params = {**xgb_params, **hyperparams}
+# params = {**mmparams}
 
 # max_depth = Maximum depth of a tree
 # learning_rate = Shrinks the feature weights to make the boosting process more conservative
@@ -136,7 +153,7 @@ params = {**mmparams}
 simple_model = xgb.XGBClassifier(**params)
 
 #train the model
-simple_model.fit(df_train[columns], y_train, eval_set=[(df_train[columns], y_train), (df_test[columns], y_test)], verbose=100)
+simple_model.fit(df_train[columns], y_train, eval_set=[(df_train[columns], y_train), (df_test[columns], y_test)], verbose=10)
 
 history = simple_model.evals_result()
 
@@ -161,7 +178,7 @@ def plot_history(history, metric, output_dir=output):
     fig.tight_layout()
     plt.savefig(f'{output_dir}/history.png')
 
-plot_history(history, 'auc', output_dir=output)
+plot_history(history, 'logloss', output_dir=output)
 
 
 
