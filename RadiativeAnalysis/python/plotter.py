@@ -32,6 +32,17 @@ print("background examples: ", bDf.shape[0])
 # sDf = sDf.head(nEntries)
 # bDf = bDf.head(nEntries)
 
+# add flight length significance and chi2/ndof
+
+sDf["flightLengthSig_p4sum"] = sDf["flightLength_p4sum"]/sDf["flightLengthError_p4sum"]
+bDf["flightLengthSig_p4sum"] = bDf["flightLength_p4sum"]/bDf["flightLengthError_p4sum"]
+sDf["flightLengthSig_kinFit"] = sDf["flightLength_kinFit"]/sDf["flightLengthError_kinFit"]
+bDf["flightLengthSig_kinFit"] = bDf["flightLength_kinFit"]/bDf["flightLengthError_kinFit"]
+
+sDf["chi2byNdof_p4sum"] = sDf["mumuChi2"]/sDf["mumuNdof"]
+bDf["chi2byNdof_p4sum"] = bDf["mumuChi2"]/bDf["mumuNdof"]
+sDf["chi2byNdof_kinFit"] = sDf["chi2_kinFit"]/sDf["ndof_kinFit"]
+bDf["chi2byNdof_kinFit"] = bDf["chi2_kinFit"]/bDf["ndof_kinFit"]
 
 branches = sDf.columns
 
@@ -59,11 +70,20 @@ plots = {
     "mu2Pt": [0, 30],
     "phoPt": [0, 30],
     "invMass_p4sum": [4, 7],
-    "invMass_kinFit": [4, 7],
     "flightLength_p4sum": [0, 1],
+    "flightLengthSig_p4sum": [0, 20],
     "impactParameter_p4sum": [0, 0.1],
     "pointingAngle_p4sum": [0, 0.2],
-    "isolation_p4sum": [0, 1]
+    "isolation_p4sum": [0, 1],
+    "chi2byNdof_p4sum": [0, 20],
+    
+    "invMass_kinFit": [4, 7],
+    "flightLength_kinFit": [0, 1],
+    "flightLengthSig_kinFit": [0, 20],
+    "impactParameter_kinFit": [0, 0.1],
+    "pointingAngle_kinFit": [0, 0.2],
+    "isolation_kinFit": [0, 1],
+    "chi2byNdof_kinFit": [0, 20],
 }
 
 for variable, range_vals in plots.items():
