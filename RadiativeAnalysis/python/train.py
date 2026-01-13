@@ -4,10 +4,11 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 import uproot as up
 import xgboost as xgb
+import sklearn
 
 signalPath = "../test/ntuple_sig.root"
 backgroundPath = "/eos/user/s/sslawins/mini-13-01-26/ParkingDoubleMuonLowMass0/E/260113_033344/0000/ntupleE.root"
-output = "plots"
+output = "training_plots"
 # Limit to first N entries for testing
 nEntries = 1000
 
@@ -55,3 +56,114 @@ columns = [
     "flightLengthSig",
     "chi2byNdof"
 ]
+
+fit = '_p4sum'
+columns = [col + fit for col in columns]
+print(columns)
+
+# merge signal and background dataframes
+df_mc = pd.concat([sDf, bDf], ignore_index=True)
+
+# train test split
+df_train, df_test, y_train, y_test = sklearn.model_selection.train_test_split(df_mc[columns], df_mc['label'], 
+                                                                            train_size=0.9, test_size=0.1, random_state=42)
+
+# Model training and application
+
+#common configuration parameters
+xgb_params = {'objective': 'binary:logistic', 
+              'tree_method': 'hist',
+              'n_jobs': 3,
+              'random_state': 42}
+
+#Simple model
+#hyperparams = {'max_depth': 2,
+ #              'learning_rate': 0.01,
+  #             'n_estimators': 25,
+   #            'subsample': 0.7,
+    #           'colsample_bytree': 0.6}
+
+#optimized
+hyperparams = {'max_depth': 5,
+               'learning_rate': 0.1,
+               'n_estimators': 500,
+               'min_child_weight': 3,
+               'subsample': 0.8,
+               'colsample_bytree': 0.8}
+
+#Overtrained
+#hyperparams = {'max_depth': 13,
+  #              'learning_rate': 0.0982,
+   #            'n_estimators': 181,
+    #           'gamma': 0.4467,
+     #          'min_child_weight': 5.75,
+      #         'subsample': 0.74,
+       #        'colsample_bytree': 0.57}
+
+
+params = {**xgb_params, **hyperparams}
+
+# max_depth = Maximum depth of a tree
+# learning_rate = Shrinks the feature weights to make the boosting process more conservative
+# min_child_weight = minimum sample size in a node
+# gamma = Minimum loss reduction required to make a further partition on a leaf node of the tree
+
+
+#initialize a the model
+simple_model = xgb.XGBClassifier(**params)
+
+#train the model
+simple_model.fit(df_train[columns], y_train)
+
+#apply the model on the test set
+y_test_pred = simple_model.predict(df_test[columns], output_margin=True)
+y_test_pred_proba = simple_model.predict_proba(df_test[columns])
+
+y_train_pred = simple_model.predict(df_train[columns], output_margin=True)
+
+#print("Score: \n", y_test_pred, "\n")
+print("Probability [Bkg, Sig]: \n", np.around(y_test_pred_proba,3))
+print("Expected: \n",  y_test)
+
+# feature importance plotting
+def plot_feature_imp(model, imp_type=None):
+ 
+    # Booster is the model of xgboost that contains low level routines for training, prediction and evaluation
+    # https://xgboost.readthedocs.io/en/stable/python/python_api.html
+    feat_imp = pd.Series(model.get_booster().get_score(importance_type=imp_type))
+    #print(feat_imp)
+    feat_imp = feat_imp * 1. / feat_imp.sum()
+        
+    plt.subplots(figsize=(10, 6))
+    plt.ylabel(f'Relative {imp_type}', fontsize=16)
+    feat_imp.plot(kind='bar', fontsize=16)
+    plt.tight_layout()
+    plt.savefig(f'{output}/feature_importance_{imp_type}.png')
+
+# plot bdt scores
+
+def plot_output_train_test(model, X_train, y_train, X_test, y_test, features, density=True, alpha=0.5):
+    y_train_pred = model.predict_proba(X_train)[:, 1]
+    y_test_pred = model.predict_proba(X_test)[:, 1]
+
+    plt.figure(figsize=(10, 6))
+    plt.hist(y_train_pred[y_train == 1], bins=50, density=density, alpha=alpha, label='Signal Train', color='b', histtype='stepfilled')
+    plt.hist(y_train_pred[y_train == 0], bins=50, density=density, alpha=alpha, label='Background Train', color='r', histtype='stepfilled')
+    hist, bins = np.histogram(y_test_pred[y_test == 1], bins=50, density=density)
+    plt.scatter(0.5 * (bins[1:] + bins[:-1]), hist, color='b', marker='o', label='Signal Test', s=20)
+    hist, bins = np.histogram(y_test_pred[y_test == 0], bins=50, density=density)
+    plt.scatter(0.5 * (bins[1:] + bins[:-1]), hist, color='r', marker='o', label='Background Test', s=20)
+    plt.xlabel('BDT Output Score')
+    plt.ylabel('Density' if density else 'Counts')
+    plt.title('BDT Output Score Distribution')
+    plt.legend()
+    plt.grid(True)
+    plt.savefig(f'{output}/bdt_output_train_test.png')
+    plt.close()
+            
+
+
+plot_output_train_test(simple_model, df_train, y_train, df_test, y_test, columns, density=True, alpha=0.5)
+   
+
+plot_feature_imp(simple_model, imp_type='gain')
