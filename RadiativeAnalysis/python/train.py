@@ -5,6 +5,7 @@ import seaborn as sns
 import uproot as up
 import xgboost as xgb
 import sklearn
+from sklearn.metrics import roc_curve, auc, accuracy_score
 
 signalPath = "../test/ntuple_sig.root"
 backgroundPath = "/eos/user/s/sslawins/mini-13-01-26/ParkingDoubleMuonLowMass0/E/260113_033344/0000/ntupleE.root"
@@ -161,9 +162,33 @@ def plot_output_train_test(model, X_train, y_train, X_test, y_test, features, de
     plt.savefig(f'{output}/bdt_output_train_test.png')
     plt.close()
             
-
-
 plot_output_train_test(simple_model, df_train, y_train, df_test, y_test, columns, density=True, alpha=0.5)
+
+# ROC curve plotting
+def plot_roc_curve(model, df_train, y_train, df_test, y_test, output_path):
+    y_train_pred = model.predict_proba(df_train)[:, 1]
+    y_test_pred = model.predict_proba(df_test)[:, 1]
+
+    fpr_train, tpr_train, _ = roc_curve(y_train, y_train_pred)
+    fpr_test, tpr_test, _ = roc_curve(y_test, y_test_pred)
+
+    auc_train = auc(fpr_train, tpr_train)
+    auc_test = auc(fpr_test, tpr_test)
+
+    plt.figure(figsize=(10, 6))
+    plt.plot(fpr_train, tpr_train, label=f'Train ROC curve (AUC = {auc_train:.3f})', color='blue')
+    plt.plot(fpr_test, tpr_test, label=f'Test ROC curve (AUC = {auc_test:.3f})', color='orange')
+    plt.xlim([0.0, 1.0])
+    plt.ylim([0.0, 1.05])
+    plt.xlabel('False Positive Rate')
+    plt.ylabel('True Positive Rate')
+    plt.title('Receiver Operating Characteristic (ROC) Curve')
+    plt.legend(loc='lower right')
+    plt.grid(True)
+    plt.savefig(output_path)
+    plt.close()
+
+plot_roc_curve(simple_model, df_train, y_train, df_test, y_test, f'{output}/roc_curve.png')
    
 
 plot_feature_imp(simple_model, imp_type='gain')
