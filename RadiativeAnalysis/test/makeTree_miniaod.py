@@ -26,7 +26,7 @@ process.options = cms.untracked.PSet(wantSummary = cms.untracked.bool(False))
 process.source = cms.Source("PoolSource", fileNames = cms.untracked.vstring())
 
 process.source.skipEvents = cms.untracked.uint32(0)
-process.maxEvents = cms.untracked.PSet( input = cms.untracked.int32(20000))
+process.maxEvents = cms.untracked.PSet( input = cms.untracked.int32(-1) )
 
 process.load("TrackingTools/TransientTrack/TransientTrackBuilder_cfi")
 

@@ -29,11 +29,16 @@
 <use   name="RecoEcal/EgammaCoreTools"/>
 <use   name="DataFormats/EcalRecHit"/>
 <use   name="BsToMuMuGammaAnalysis/run3mvaid"/>
+<use   name="BsToMuMuGammaAnalysis/RadiativeAnalysis"/>
 
 <use   name="clhep"/>
 <use   name="hepmc"/>
 <use   name="heppdt"/>
 
-<library   file="*.cc" name="RadiativeAnalysis">
+<library   file="RadiativeAnalysis.cc" name="RadiativeAnalysis">
+  <flags   EDM_PLUGIN="1"/>
+</library>
+
+<library   file="RadiativeAnalysisAOD.cc" name="RadiativeAnalysisAOD">
   <flags   EDM_PLUGIN="1"/>
 </library>
