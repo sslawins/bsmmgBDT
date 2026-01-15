@@ -8,6 +8,9 @@ import sklearn
 from sklearn.metrics import roc_curve, auc, accuracy_score
 from datetime import datetime
 
+plt.rcParams.update({'font.size': 16})
+
+
 signalPath = "../test/ntuple_sig.root"
 backgroundPath = "/eos/user/s/sslawins/mini-13-01-26/ParkingDoubleMuonLowMass0/E/260113_033344/0000/ntupleE.root"
 output = "training_plots"

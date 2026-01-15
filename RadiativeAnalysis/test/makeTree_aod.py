@@ -25,15 +25,15 @@ for f in glob.glob('/eos/cms/store/group/phys_bphys/privateMC_ForBsMMGAnalysis/T
 
 print("Total files found: ", len(files))
 
-process.source = cms.Source('PoolSource', fileNames =cms.untracked.vstring(files) )
-# process.source = cms.Source('PoolSource', fileNames =cms.untracked.vstring("file:/eos/user/a/almuhamm/MuSampleSharedDirectory/BPAG_AOD/private_BsToMuMuGamma_Run3.root") )
+# process.source = cms.Source('PoolSource', fileNames =cms.untracked.vstring(files) )
+process.source = cms.Source('PoolSource', fileNames =cms.untracked.vstring("file:/eos/user/s/sslawins/CMSSW_14_1_1/src/UserCode/Analysis/test/crab/BsToMuMuGamma_filtered_eb_es_merged.root") )
 # process.source = cms.Source('PoolSource', fileNames =cms.untracked.vstring("file:../data/ParkingDoubleMuonLowMass0_Run2022C-10Dec2022-v2_miniaod.root") )
 # process.source = cms.Source('PoolSource', fileNames =cms.untracked.vstring("file:../data/Run2022C_ParkingDoubleMuonLowMass0_PromptReco-v1_miniaod.root") )
 # process.source = cms.Source("PoolSource", fileNames = cms.untracked.vstring())
 
 
 process.source.skipEvents = cms.untracked.uint32(0)
-process.maxEvents = cms.untracked.PSet( input = cms.untracked.int32(10000))
+process.maxEvents = cms.untracked.PSet( input = cms.untracked.int32(-1))
 
 process.load("TrackingTools/TransientTrack/TransientTrackBuilder_cfi")
 
