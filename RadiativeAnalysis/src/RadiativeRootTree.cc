@@ -32,10 +32,17 @@ void RadiativeRootTree::createTree(const std::string filename)
   bmmgTree_->Branch("mu2Phi", &mu2Phi_, "mu2Phi/D");
   bmmgTree_->Branch("mu2Charge", &mu2Charge_, "mu2Charge/I");
   bmmgTree_->Branch("mu2MVAID", &mu2MVAID_, "mu2MVAID/D");
+
+  bmmgTree_->Branch("dimuonPt", &dimuonPt_, "dimuonPt/D");
+  bmmgTree_->Branch("dimuonEta", &dimuonEta_, "dimuonEta/D");
+  bmmgTree_->Branch("dimuonPhi", &dimuonPhi_, "dimuonPhi/D");
+  bmmgTree_->Branch("dimuonMass", &dimuonMass_, "dimuonMass/D");
   
   bmmgTree_->Branch("phoPt", &phoPt_, "phoPt/D");
   bmmgTree_->Branch("phoEta", &phoEta_, "phoEta/D");
   bmmgTree_->Branch("phoPhi", &phoPhi_, "phoPhi/D");
+
+  bmmgTree_->Branch("dimuonPhotonDeltaR", &dimuonPhotonDeltaR_, "dimuonPhotonDeltaR/D");
 
   bmmgTree_->Branch("invMass_p4sum", &invMass_p4sum_, "invMass_p4sum/D");
   bmmgTree_->Branch("pointingAngle_p4sum", &pointingAngle_p4sum_, "pointingAngle_p4sum/D");
@@ -87,9 +94,16 @@ void RadiativeRootTree::resetEntries()
   mu2Charge_ = -9999999;
   mu2MVAID_ = -9999999;
 
+  dimuonPt_ = -9999999;
+  dimuonEta_ = -9999999;
+  dimuonPhi_ = -9999999;
+  dimuonMass_ = -9999999;
+
   phoPt_ = -9999999;
   phoEta_ = -9999999;
   phoPhi_ = -9999999;
+
+  dimuonPhotonDeltaR_ = -9999999;
 
   invMass_p4sum_ = -9999999;
   pointingAngle_p4sum_ = -9999999;
@@ -153,9 +167,16 @@ void RadiativeRootTree::setBranchAddresses(){
   bmmgTree_->SetBranchAddress("mu2Charge", &mu2Charge_);
   bmmgTree_->SetBranchAddress("mu2MVAID", &mu2MVAID_);
 
+  bmmgTree_->SetBranchAddress("dimuonPt", &dimuonPt_);
+  bmmgTree_->SetBranchAddress("dimuonEta", &dimuonEta_);
+  bmmgTree_->SetBranchAddress("dimuonPhi", &dimuonPhi_);
+  bmmgTree_->SetBranchAddress("dimuonMass", &dimuonMass_);
+
   bmmgTree_->SetBranchAddress("phoPt", &phoPt_);
   bmmgTree_->SetBranchAddress("phoEta", &phoEta_);
   bmmgTree_->SetBranchAddress("phoPhi", &phoPhi_);
+
+  bmmgTree_->SetBranchAddress("dimuonPhotonDeltaR", &dimuonPhotonDeltaR_);
 
   bmmgTree_->SetBranchAddress("invMass_p4sum", &invMass_p4sum_);
   bmmgTree_->SetBranchAddress("pointingAngle_p4sum", &pointingAngle_p4sum_);

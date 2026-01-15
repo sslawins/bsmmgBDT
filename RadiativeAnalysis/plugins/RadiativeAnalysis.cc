@@ -262,15 +262,39 @@ void RadiativeAnalysis::analyze(
     bmmgRootTree_->mu2Phi_ = mu2.phi();
     bmmgRootTree_->mu2Charge_ = mu2.charge();
 
+    // dimuon variables
+    reco::Candidate::LorentzVector dimuonP4 = mu1.p4() + mu2.p4();
+    bmmgRootTree_->dimuonPt_ = dimuonP4.Pt();
+    bmmgRootTree_->dimuonEta_ = dimuonP4.Eta();
+    bmmgRootTree_->dimuonPhi_ = dimuonP4.Phi();
+    bmmgRootTree_->dimuonMass_ = dimuonP4.M();
+
   // select the photon
-  pat::Photon pho;
-  if(patPhotons.size() >=1)
+  if( patPhotons.size() < 1 ) return;
+  // compute distance from deltaR peak between dimuon and photons
+  float deltaRpeak = 0.25;
+  vector<float> dimuonPhotonDeltaRs;
+  for (auto pho : patPhotons)
   {
-    pho = patPhotons[0];
-    bmmgRootTree_->phoPt_ = pho.pt();
-    bmmgRootTree_->phoEta_ = pho.eta();
-    bmmgRootTree_->phoPhi_ = pho.phi();
+    float dR = deltaR(dimuonP4.Eta(), dimuonP4.Phi(), pho.eta(), pho.phi());
+    dimuonPhotonDeltaRs.push_back(abs(dR - deltaRpeak));
   }
+
+  // choose photon with the most likely deltaR to the dimuon system
+  vector<size_t> photonIndicesSortedByDeltaR(patPhotons.size());
+  iota(photonIndicesSortedByDeltaR.begin(), photonIndicesSortedByDeltaR.end(), 0);
+  sort(photonIndicesSortedByDeltaR.begin(), photonIndicesSortedByDeltaR.end(),
+       [&dimuonPhotonDeltaRs](size_t i1, size_t i2) { return dimuonPhotonDeltaRs[i1] < dimuonPhotonDeltaRs[i2]; });
+  
+  pat::Photon pho;
+
+  pho = patPhotons[photonIndicesSortedByDeltaR[0]];
+  bmmgRootTree_->phoPt_ = pho.pt();
+  bmmgRootTree_->phoEta_ = pho.eta();
+  bmmgRootTree_->phoPhi_ = pho.phi();
+
+
+  bmmgRootTree_->dimuonPhotonDeltaR_ = deltaR(dimuonP4.Eta(), dimuonP4.Phi(), pho.eta(), pho.phi());
 
   // primary vertex selection
   //
@@ -288,11 +312,17 @@ void RadiativeAnalysis::analyze(
 
   reco::Vertex SVmm(TransientVertex(kvf.vertex(muonTTs)));
 
+  // kinematic variables with a 4 momenta sum
+  //
+  reco::Candidate::LorentzVector p4sum = mu1.p4() + mu2.p4() + pho.p4();
+  math::XYZVectorD p3sum(p4sum.px(), p4sum.py(), p4sum.pz());
+  
+
   // compute pca distances for every primary vertex
   vector<float> pcaDist;
   for (auto pv : patVertices)
   {
-    math::XYZPoint pca = RadiativeAnalysis::pca(pv.position(), SVmm.position(), (mu1.momentum() + mu2.momentum()));
+    math::XYZPoint pca = RadiativeAnalysis::pca(pv.position(), SVmm.position(), p3sum);
     pcaDist.push_back((pca - pv.position()).R());
   }
 
@@ -305,14 +335,7 @@ void RadiativeAnalysis::analyze(
   // select the primary vertex with the closest pca
   reco::Vertex PV = patVertices[pvIndicesSortedByPCADist[0]];
 
-  if( patPhotons.size() < 1 ) return;
-
-  // kinematic variables with a 4 momenta sum
-  //
-  reco::Candidate::LorentzVector p4sum = mu1.p4() + mu2.p4() + pho.p4();
-  math::XYZVectorD p3sum(p4sum.px(), p4sum.py(), p4sum.pz());
   math::XYZVectorD pv2sv = SVmm.position() - PV.position();
-
   bmmgRootTree_->invMass_p4sum_ = p4sum.mass();
 
   // pointing angle
@@ -339,7 +362,7 @@ void RadiativeAnalysis::analyze(
 
   ////////////////
   //
-  // kinematc fit of 2 muons and the photon
+  // kinematic fit of 2 muons and the photon
   //
 
   // create muon kinematic particles

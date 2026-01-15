@@ -41,10 +41,17 @@ public:
 	double mu2Phi_;
 	int mu2Charge_;
 	double mu2MVAID_;
+
+	double dimuonPt_;
+	double dimuonEta_;
+	double dimuonPhi_;
+	double dimuonMass_;
 	
 	double phoPt_;
 	double phoEta_;
 	double phoPhi_;
+
+	double dimuonPhotonDeltaR_;
 
 	// variables computed from p4 sum
 	double invMass_p4sum_;
