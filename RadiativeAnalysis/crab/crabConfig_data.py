@@ -25,7 +25,7 @@ config.Data.lumiMask = '/eos/user/c/cmsdqm/www/CAF/certification/Run3/PromptReco
 
 
 config.Site.storageSite = 'T3_CH_CERNBOX'
-config.Site.whitelist = [
+whitelists = [
     'T2_US_UCSD',
     'T1_DE_KIT',
     'T2_US_Vanderbilt',
@@ -42,13 +42,16 @@ datasets = [
     '/ParkingDoubleMuonLowMass0/Run2022G-PromptReco-v1/MINIAOD'
 ]
 
-eras = ['C', 'D', 'E', 'F', 'G']
+eras = ['C2', 'D2', 'E2', 'F2', 'G2']
 
 if __name__ == '__main__':
     from CRABAPI.RawCommand import crabCommand
     for i in range(0, len(datasets)):
+        if i != 2:
+            continue
         shortname = datasets[i].split('/')[2] + '_' + datasets[i].split('/')[1]
         config.Data.inputDataset = datasets[i]
+        config.Site.whitelist = [whitelists[i]]
         config.General.requestName = eras[i] + '_bsmmg'
         config.Data.outputDatasetTag = eras[i]
         crabCommand('submit', config = config)
