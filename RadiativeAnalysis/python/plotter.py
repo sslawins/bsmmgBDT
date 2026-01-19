@@ -26,8 +26,8 @@ def deltaR(eta1, phi1, eta2, phi2):
 plt.rcParams.update({'font.size': 16})
 
 signalPath = "../test/ntuple_sig.root"
-backgroundPath = "/eos/user/s/sslawins/mini-13-01-26/ParkingDoubleMuonLowMass0/E/260113_033344/0000/ntupleE.root"
-output = "plots"
+backgroundPath = "/eos/user/s/sslawins/mini-13-01-26/ParkingDoubleMuonLowMass0/E2/260115_150740/0000/ntuple_E2.root"
+output = "plotsE2"
 # Limit to first N entries for testing
 nEntries = 1000
 
@@ -41,10 +41,10 @@ sDf = sTree.arrays(library="pd")
 bDf = bTree.arrays(library="pd")
 
 # apply trigger requirement
-sDf = sDf.query("triggerBit == 1")
-bDf = bDf.query("triggerBit == 1")
+# sDf = sDf.query("triggerBit == 1")
+# bDf = bDf.query("triggerBit == 1")
 
-# apply mass window
+# # apply mass window
 bDf = bDf.query("(invMass_p4sum > 4.8 and invMass_p4sum < 5.2) or (invMass_p4sum > 5.7 and invMass_p4sum < 6.1)")
 sDf = sDf.query("invMass_p4sum > 5.2 and invMass_p4sum < 5.7")
 
@@ -66,16 +66,16 @@ sDf["chi2byNdof_kinFit"] = sDf["chi2_kinFit"]/sDf["ndof_kinFit"]
 bDf["chi2byNdof_kinFit"] = bDf["chi2_kinFit"]/bDf["ndof_kinFit"]
 
 # reject events in background where the deltaR between photon and dimuon is larger than 1.0
-for df in [sDf, bDf]:
-    df["mu1Px"], df["mu1Py"], df["mu1Pz"] = ptetaphi2xyz(df["mu1Pt"], df["mu1Eta"], df["mu1Phi"])
-    df["mu2Px"], df["mu2Py"], df["mu2Pz"] = ptetaphi2xyz(df["mu2Pt"], df["mu2Eta"], df["mu2Phi"])
-    df["mumuPx"] = df["mu1Px"] + df["mu2Px"]
-    df["mumuPy"] = df["mu1Py"] + df["mu2Py"]
-    df["mumuPz"] = df["mu1Pz"] + df["mu2Pz"]
-    df["mumuPt"], df["mumuEta"], df["mumuPhi"] = xyz2ptetaphi(df["mumuPx"], df["mumuPy"], df["mumuPz"])
-    df["deltaR_mumu_pho"] = deltaR(df["mumuEta"], df["mumuPhi"], df["phoEta"], df["phoPhi"])
+# for df in [sDf, bDf]:
+#     df["mu1Px"], df["mu1Py"], df["mu1Pz"] = ptetaphi2xyz(df["mu1Pt"], df["mu1Eta"], df["mu1Phi"])
+#     df["mu2Px"], df["mu2Py"], df["mu2Pz"] = ptetaphi2xyz(df["mu2Pt"], df["mu2Eta"], df["mu2Phi"])
+#     df["mumuPx"] = df["mu1Px"] + df["mu2Px"]
+#     df["mumuPy"] = df["mu1Py"] + df["mu2Py"]
+#     df["mumuPz"] = df["mu1Pz"] + df["mu2Pz"]
+#     df["mumuPt"], df["mumuEta"], df["mumuPhi"] = xyz2ptetaphi(df["mumuPx"], df["mumuPy"], df["mumuPz"])
+#     df["deltaR_mumu_pho"] = deltaR(df["mumuEta"], df["mumuPhi"], df["phoEta"], df["phoPhi"])
 
-bDf = bDf.query("deltaR_mumu_pho < 0.6")
+# bDf = bDf.query("deltaR_mumu_pho < 0.6")
 
 print("signal examples: ", sDf.shape[0])
 print("background examples: ", bDf.shape[0])
