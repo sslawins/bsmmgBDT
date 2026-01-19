@@ -12,8 +12,8 @@ plt.rcParams.update({'font.size': 16})
 
 
 signalPath = "../test/ntuple_sig.root"
-backgroundPath = "/eos/user/s/sslawins/mini-13-01-26/ParkingDoubleMuonLowMass0/E/260113_033344/0000/ntupleE.root"
-output = "training_plots"
+backgroundPath = "/eos/user/s/sslawins/mini-13-01-26/ParkingDoubleMuonLowMass0/E2/260115_150740/0000/ntuple_E2.root"
+output = "training_plotsE2"
 # Limit to first N entries for testing
 nEntries = 1000
 
