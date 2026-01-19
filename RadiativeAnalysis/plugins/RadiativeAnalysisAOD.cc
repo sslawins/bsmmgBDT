@@ -352,15 +352,23 @@ void RadiativeAnalysisAOD::analyze(
     bmmgRootTree_->mu2Phi_ = mu2.phi();
     bmmgRootTree_->mu2Charge_ = mu2.charge();
 
+    // dimuon variables
+    reco::Candidate::LorentzVector dimuonP4 = mu1.p4() + mu2.p4();
+    bmmgRootTree_->dimuonPt_ = dimuonP4.Pt();
+    bmmgRootTree_->dimuonEta_ = dimuonP4.Eta();
+    bmmgRootTree_->dimuonPhi_ = dimuonP4.Phi();
+    bmmgRootTree_->dimuonMass_ = dimuonP4.M();
+
   // select the photon
+  if( patPhotons.size() < 1 ) return;
   reco::Photon pho;
-  if(patPhotons.size() >=1)
-  {
-    pho = patPhotons[0];
-    bmmgRootTree_->phoPt_ = pho.pt();
-    bmmgRootTree_->phoEta_ = pho.eta();
-    bmmgRootTree_->phoPhi_ = pho.phi();
-  }
+
+  pho = patPhotons[0];
+  bmmgRootTree_->phoPt_ = pho.pt();
+  bmmgRootTree_->phoEta_ = pho.eta();
+  bmmgRootTree_->phoPhi_ = pho.phi();
+
+  bmmgRootTree_->dimuonPhotonDeltaR_ = deltaR(dimuonP4.Eta(), dimuonP4.Phi(), pho.eta(), pho.phi());
 
   // primary vertex selection
   //
@@ -378,11 +386,16 @@ void RadiativeAnalysisAOD::analyze(
 
   reco::Vertex SVmm(TransientVertex(kvf.vertex(muonTTs)));
 
+  // kinematic variables with a 4 momenta sum
+  //
+  reco::Candidate::LorentzVector p4sum = mu1.p4() + mu2.p4() + pho.p4();
+  math::XYZVectorD p3sum(p4sum.px(), p4sum.py(), p4sum.pz());
+
   // compute pca distances for every primary vertex
   vector<float> pcaDist;
   for (auto pv : patVertices)
   {
-    math::XYZPoint pca = RadiativeAnalysisAOD::pca(pv.position(), SVmm.position(), (mu1.momentum() + mu2.momentum()));
+    math::XYZPoint pca = RadiativeAnalysisAOD::pca(pv.position(), SVmm.position(), p3sum);
     pcaDist.push_back((pca - pv.position()).R());
   }
 
@@ -397,10 +410,7 @@ void RadiativeAnalysisAOD::analyze(
 
   if( patPhotons.size() < 1 ) return;
 
-  // kinematic variables with a 4 momenta sum
-  //
-  reco::Candidate::LorentzVector p4sum = mu1.p4() + mu2.p4() + pho.p4();
-  math::XYZVectorD p3sum(p4sum.px(), p4sum.py(), p4sum.pz());
+
   math::XYZVectorD pv2sv = SVmm.position() - PV.position();
 
   bmmgRootTree_->invMass_p4sum_ = p4sum.mass();
