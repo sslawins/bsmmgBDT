@@ -1,3 +1,7 @@
 data/*
 *.root
+*.pyc
+*.png
 RadiativeAnalysis/python/plots/*
+RadiativeAnalysis/crab/*
+!RadiativeAnalysis/crab/*.py
