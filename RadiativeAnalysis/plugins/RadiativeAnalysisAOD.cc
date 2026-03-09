@@ -107,9 +107,9 @@ private:
   unsigned int theEventCount;
 
   edm::EDGetTokenT < vector<reco::GenParticle> > theGenParticleToken;
-  edm::EDGetTokenT < vector<reco::Muon> > theMuonToken;
-  edm::EDGetTokenT < vector<reco::Photon> > thePhotonToken;
-  edm::EDGetTokenT < vector<reco::PFCandidate> > thePackedCandidateToken;
+  edm::EDGetTokenT < vector<pat::Muon> > theMuonToken;
+  edm::EDGetTokenT < vector<pat::Photon> > thePhotonToken;
+  edm::EDGetTokenT < vector<pat::PackedCandidate> > thePackedCandidateToken;
   edm::EDGetTokenT < vector<reco::Vertex> > theVertexToken;
   edm::EDGetTokenT < edm::TriggerResults > theTriggerResultsToken;
 
@@ -141,11 +141,11 @@ RadiativeAnalysisAOD::RadiativeAnalysisAOD(const edm::ParameterSet& conf)
 {
   cout <<" CTORXX" << endl;
 
-  theGenParticleToken = consumes< vector<reco::GenParticle>  >( edm::InputTag("genParticles"));
-  theMuonToken = consumes< vector<reco::Muon>  >( edm::InputTag("muons"));
-  thePhotonToken = consumes< vector<reco::Photon>  >( edm::InputTag("photons"));
-  thePackedCandidateToken = consumes< vector<reco::PFCandidate>  >( edm::InputTag("particleFlow"));
-  theVertexToken = consumes< vector<reco::Vertex>  >( edm::InputTag("offlinePrimaryVertices"));
+  theGenParticleToken = consumes< vector<reco::GenParticle>  >( edm::InputTag("prunedGenParticles"));
+  theMuonToken = consumes< vector<pat::Muon>  >( edm::InputTag("slimmedMuons"));
+  thePhotonToken = consumes< vector<pat::Photon>  >( edm::InputTag("slimmedPhotons"));
+  thePackedCandidateToken = consumes< vector<pat::PackedCandidate>  >( edm::InputTag("packedPFCandidates"));
+  theVertexToken = consumes< vector<reco::Vertex>  >( edm::InputTag("offlineSlimmedPrimaryVertices"));
   theTriggerResultsToken = consumes<edm::TriggerResults>(edm::InputTag("TriggerResults", "", "HLT"));
 
   theTransientTrackBuilderToken = esConsumes(edm::ESInputTag("", "TransientTrackBuilder"));
@@ -200,9 +200,9 @@ void RadiativeAnalysisAOD::analyze(
 {
   std::cout << " -------------------------------- HERE RadiativeAnalysisAOD::analyze "<< std::endl;
   const std::vector<reco::GenParticle> & genPar = ev.get(theGenParticleToken);
-  const std::vector<reco::Muon> & patMuonsFull = ev.get(theMuonToken);
-  const std::vector<reco::Photon> & patPhotonsFull = ev.get(thePhotonToken);
-  const std::vector<reco::PFCandidate> & patPackedCandidates = ev.get(thePackedCandidateToken);
+  const std::vector<pat::Muon> & patMuonsFull = ev.get(theMuonToken);
+  const std::vector<pat::Photon> & patPhotonsFull = ev.get(thePhotonToken);
+  const std::vector<pat::PackedCandidate> & patPackedCandidates = ev.get(thePackedCandidateToken);
   const std::vector<reco::Vertex> & patVertices = ev.get(theVertexToken);
 
   // vertex fitting
@@ -219,7 +219,7 @@ void RadiativeAnalysisAOD::analyze(
   vector<const reco::Candidate*> genPhotons;
   for(const auto& genP : genPar)
   {
-    if (abs(genP.pdgId()) == 531)
+    if (abs(genP.pdgId()) == 511)
     {
       vector<int> daughters;
       for(unsigned int i=0; i < genP.numberOfDaughters(); i++)
@@ -238,12 +238,12 @@ void RadiativeAnalysisAOD::analyze(
   }
 
     // reco muon matching
-  vector<reco::Muon> patMuons;
+  vector<pat::Muon> patMuons;
   vector<const reco::Candidate*> genMatchedMuons;
   for (const reco::Candidate* genMu : genMuons)
   {
     float minDR = 10;
-    const reco::Muon* bestMatchedMuon;
+    const pat::Muon* bestMatchedMuon;
     bool matched = false;
     for (const auto& recoMu : patMuonsFull)
     {
@@ -257,18 +257,18 @@ void RadiativeAnalysisAOD::analyze(
     }
     if (matched && minDR < 0.01)
     {
-      patMuons.push_back(reco::Muon(*bestMatchedMuon));
+      patMuons.push_back(pat::Muon(*bestMatchedMuon));
       genMatchedMuons.push_back(genMu);
     }
   }
 
     // reco photon matching
-  vector<reco::Photon> patPhotons;
+  vector<pat::Photon> patPhotons;
   vector<const reco::Candidate*> genMatchedPhotons;
   for (const reco::Candidate* genPh : genPhotons)
   {
     float minDR = 10;
-    const reco::Photon* bestMatchedPhoton;
+    const pat::Photon* bestMatchedPhoton;
     bool matched = false;
     for (const auto& recoPh : patPhotonsFull)
     {
@@ -282,7 +282,7 @@ void RadiativeAnalysisAOD::analyze(
     }
     if (matched && minDR < 0.02)
     {
-      patPhotons.push_back(reco::Photon(*bestMatchedPhoton));
+      patPhotons.push_back(pat::Photon(*bestMatchedPhoton));
       genMatchedPhotons.push_back(genPh);
     }
   }
@@ -325,8 +325,8 @@ void RadiativeAnalysisAOD::analyze(
        [&muonMVAIDs](size_t i1, size_t i2) { return muonMVAIDs[i1] > muonMVAIDs[i2]; });
 
   // select 2 muons with the highest id, that have opposite charge
-  reco::Muon mu1;
-  reco::Muon mu2;
+  pat::Muon mu1;
+  pat::Muon mu2;
   
   mu1 = patMuons[muonIndicesSortedByMVAID[0]];
   bmmgRootTree_->mu1MVAID_ = muonMVAIDs[muonIndicesSortedByMVAID[0]];
@@ -361,7 +361,7 @@ void RadiativeAnalysisAOD::analyze(
 
   // select the photon
   if( patPhotons.size() < 1 ) return;
-  reco::Photon pho;
+  pat::Photon pho;
 
   pho = patPhotons[0];
   bmmgRootTree_->phoPt_ = pho.pt();
@@ -444,11 +444,11 @@ void RadiativeAnalysisAOD::analyze(
 
   // create muon kinematic particles
   //
-  vector<reco::Muon> muons;
+  vector<pat::Muon> muons;
   muons.push_back(mu1);
   muons.push_back(mu2);
   vector<RefCountedKinematicParticle> muonKinematicParticles;
-  for(reco::Muon mu : muons)
+  for(pat::Muon mu : muons)
   {
     reco::TrackRef muTrack = mu.track();
     if(!muTrack) continue;
