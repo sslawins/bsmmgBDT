@@ -25,11 +25,11 @@ def deltaR(eta1, phi1, eta2, phi2):
 # set large font size for plots
 plt.rcParams.update({'font.size': 16})
 
-signalPath = "../test/ntuple_sig.root"
+signalPath = "../test/ntuple.root"
 backgroundPath = "/eos/user/s/sslawins/mini-13-01-26/ParkingDoubleMuonLowMass0/E2/260115_150740/0000/ntuple_E2.root"
-output = "plotsE2"
+output = "plots"
 # Limit to first N entries for testing
-nEntries = 1000
+nEntries = 100000
 
 sFile = up.open(signalPath)
 bFile = up.open(backgroundPath)
@@ -40,18 +40,23 @@ bTree = bFile["BMMGTree"]
 sDf = sTree.arrays(library="pd")
 bDf = bTree.arrays(library="pd")
 
+print("Bd inv mass mean: ", sDf["invMass_p4sum"].mean())
+
 # apply trigger requirement
 # sDf = sDf.query("triggerBit == 1")
 # bDf = bDf.query("triggerBit == 1")
 
 # # apply mass window
-bDf = bDf.query("(invMass_p4sum > 4.8 and invMass_p4sum < 5.2) or (invMass_p4sum > 5.7 and invMass_p4sum < 6.1)")
-sDf = sDf.query("invMass_p4sum > 5.2 and invMass_p4sum < 5.7")
+# bDf = bDf.query("(invMass_p4sum > 4.6 and invMass_p4sum < 5.1) or (invMass_p4sum > 5.5 and invMass_p4sum < 5.9)")
+# sDf = sDf.query("invMass_p4sum > 5.1 and invMass_p4sum < 5.5")
+
+bDf = bDf.query("invMass_p4sum > 5.1 and invMass_p4sum < 5.5")
+sDf = sDf.query("invMass_p4sum > 5.1 and invMass_p4sum < 5.5")
 
 
 
-# sDf = sDf.head(nEntries)
-# bDf = bDf.head(nEntries)
+sDf = sDf.head(nEntries)
+bDf = bDf.head(nEntries)
 
 # add flight length significance and chi2/ndof
 
@@ -128,7 +133,9 @@ for variable, range_vals in plots.items():
     plot_variable(sDf, bDf, variable, bins=50, range=range_vals, output_dir=output)
 
 for variable in branches:
-    if variable in plots.keys():
+    if variable == "phoMVAScore" or variable == "phoMVAID":
+        plot_variable(sDf, sDf, variable, bins=50, output_dir=output)
+    elif variable in plots.keys():
         continue
     else:
         plot_variable(sDf, bDf, variable, bins=50, output_dir=output)

@@ -41,6 +41,8 @@ void RadiativeRootTree::createTree(const std::string filename)
   bmmgTree_->Branch("phoPt", &phoPt_, "phoPt/D");
   bmmgTree_->Branch("phoEta", &phoEta_, "phoEta/D");
   bmmgTree_->Branch("phoPhi", &phoPhi_, "phoPhi/D");
+  bmmgTree_->Branch("phoMVAScore", &phoMVAScore_, "phoMVAScore/D");
+  bmmgTree_->Branch("phoMVAID", &phoMVAID_, "phoMVAID/I");
 
   bmmgTree_->Branch("dimuonPhotonDeltaR", &dimuonPhotonDeltaR_, "dimuonPhotonDeltaR/D");
 
@@ -53,6 +55,8 @@ void RadiativeRootTree::createTree(const std::string filename)
   bmmgTree_->Branch("isolation_p4sum", &isolation_p4sum_, "isolation_p4sum/D");
   bmmgTree_->Branch("mumuChi2", &mumuChi2_, "mumuChi2/D");
   bmmgTree_->Branch("mumuNdof", &mumuNdof_, "mumuNdof/D");
+  bmmgTree_->Branch("ct_p4sum", &ct_p4sum_, "ct_p4sum/D");
+  bmmgTree_->Branch("ct2D_p4sum", &ct2D_p4sum_, "ct2D_p4sum/D");
 
   bmmgTree_->Branch("invMass_kinFit", &invMass_kinFit_, "invMass_kinFit/D");
   bmmgTree_->Branch("pointingAngle_kinFit", &pointingAngle_kinFit_, "pointingAngle_kinFit/D");
@@ -102,6 +106,8 @@ void RadiativeRootTree::resetEntries()
   phoPt_ = -9999999;
   phoEta_ = -9999999;
   phoPhi_ = -9999999;
+  phoMVAScore_ = -9999999;
+  phoMVAID_ = -9999999;
 
   dimuonPhotonDeltaR_ = -9999999;
 
@@ -114,6 +120,8 @@ void RadiativeRootTree::resetEntries()
   isolation_p4sum_ = -9999999;
   mumuChi2_ = -9999999;
   mumuNdof_ = -9999999;
+  ct_p4sum_ = -9999999;
+  ct2D_p4sum_ = -9999999;
 
   invMass_kinFit_ = -9999999;
   pointingAngle_kinFit_ = -9999999;
@@ -175,7 +183,8 @@ void RadiativeRootTree::setBranchAddresses(){
   bmmgTree_->SetBranchAddress("phoPt", &phoPt_);
   bmmgTree_->SetBranchAddress("phoEta", &phoEta_);
   bmmgTree_->SetBranchAddress("phoPhi", &phoPhi_);
-
+  bmmgTree_->SetBranchAddress("phoMVAScore", &phoMVAScore_);
+  bmmgTree_->SetBranchAddress("phoMVAID", &phoMVAID_);
   bmmgTree_->SetBranchAddress("dimuonPhotonDeltaR", &dimuonPhotonDeltaR_);
 
   bmmgTree_->SetBranchAddress("invMass_p4sum", &invMass_p4sum_);
@@ -187,6 +196,8 @@ void RadiativeRootTree::setBranchAddresses(){
   bmmgTree_->SetBranchAddress("isolation_p4sum", &isolation_p4sum_);
   bmmgTree_->SetBranchAddress("mumuChi2", &mumuChi2_);
   bmmgTree_->SetBranchAddress("mumuNdof", &mumuNdof_);
+  bmmgTree_->SetBranchAddress("ct_p4sum", &ct_p4sum_);
+  bmmgTree_->SetBranchAddress("ct2D_p4sum", &ct2D_p4sum_);
 
   bmmgTree_->SetBranchAddress("invMass_kinFit", &invMass_kinFit_);
   bmmgTree_->SetBranchAddress("pointingAngle_kinFit", &pointingAngle_kinFit_);

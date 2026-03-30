@@ -50,6 +50,8 @@ public:
 	double phoPt_;
 	double phoEta_;
 	double phoPhi_;
+	double phoMVAScore_;
+	int phoMVAID_;
 
 	double dimuonPhotonDeltaR_;
 
@@ -63,6 +65,8 @@ public:
 	double isolation_p4sum_;
 	double mumuChi2_;
 	double mumuNdof_;
+	double ct_p4sum_;
+	double ct2D_p4sum_;
 
 	// variables from the kinematic fit
 	double invMass_kinFit_;

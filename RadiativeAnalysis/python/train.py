@@ -7,13 +7,15 @@ import xgboost as xgb
 import sklearn
 from sklearn.metrics import roc_curve, auc, accuracy_score
 from datetime import datetime
+from scipy.stats import chi2
+
 
 plt.rcParams.update({'font.size': 16})
 
 
-signalPath = "../test/ntuple_sig.root"
+signalPath = "../test/ntuple.root"
 backgroundPath = "/eos/user/s/sslawins/mini-13-01-26/ParkingDoubleMuonLowMass0/E2/260115_150740/0000/ntuple_E2.root"
-output = "training_plotsE2"
+output = "training_plots"
 # Limit to first N entries for testing
 nEntries = 1000
 
@@ -31,8 +33,20 @@ sDf = sDf.query("triggerBit == 1")
 bDf = bDf.query("triggerBit == 1")
 
 # apply mass window
-bDf = bDf.query("(invMass_p4sum > 4.8 and invMass_p4sum < 5.2) or (invMass_p4sum > 5.7 and invMass_p4sum < 6.1)")
-sDf = sDf.query("invMass_p4sum > 5.2 and invMass_p4sum < 5.7")
+# bDf = bDf.query("(invMass_p4sum > 4.6 and invMass_p4sum < 5.1) or (invMass_p4sum > 5.5 and invMass_p4sum < 5.9)")
+bDf = bDf.query("invMass_p4sum > 5.1 and invMass_p4sum < 5.5")
+sDf = sDf.query("invMass_p4sum > 5.1 and invMass_p4sum < 5.5")
+
+
+# add chi2 probability
+sDf["chi2Prob_p4sum"] = 1 - chi2.cdf(sDf["mumuChi2"], sDf["mumuNdof"])
+bDf["chi2Prob_p4sum"] = 1 - chi2.cdf(bDf["mumuChi2"], bDf["mumuNdof"])
+sDf["chi2Prob_kinFit"] = 1 - chi2.cdf(sDf["chi2_kinFit"], sDf["ndof_kinFit"])
+bDf["chi2Prob_kinFit"] = 1 - chi2.cdf(bDf["chi2_kinFit"], bDf["ndof_kinFit"])
+
+# chi2 probability cut
+sDf = sDf.query("chi2Prob_p4sum > 0.1")
+bDf = bDf.query("chi2Prob_p4sum > 0.1")
 
 # add flight length significance and chi2/ndof
 

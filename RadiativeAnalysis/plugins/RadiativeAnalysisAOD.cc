@@ -367,6 +367,8 @@ void RadiativeAnalysisAOD::analyze(
   bmmgRootTree_->phoPt_ = pho.pt();
   bmmgRootTree_->phoEta_ = pho.eta();
   bmmgRootTree_->phoPhi_ = pho.phi();
+  bmmgRootTree_->phoMVAScore_ = pho.userFloat("PhotonMVAEstimatorRunIIIWinter22v1Values");
+  bmmgRootTree_->phoMVAID_ = pho.photonID("mvaPhoID-RunIIIWinter22-v1-wp90");
 
   bmmgRootTree_->dimuonPhotonDeltaR_ = deltaR(dimuonP4.Eta(), dimuonP4.Phi(), pho.eta(), pho.phi());
 
@@ -434,7 +436,17 @@ void RadiativeAnalysisAOD::analyze(
   bmmgRootTree_->mumuChi2_ = SVmm.chi2();
   bmmgRootTree_->mumuNdof_ = SVmm.ndof();
 
-
+  // ct variables
+  double Bdmass = 5.279;
+  double dx = SVmm.position().x() - PV.position().x();
+  double dy = SVmm.position().y() - PV.position().y();
+  double dz = SVmm.position().z() - PV.position().z();
+  double l3D = sqrt(dx*dx + dy*dy + dz*dz);
+  double ct_p4sum = (l3D * Bdmass) / p4sum.P();
+  bmmgRootTree_->ct_p4sum_ = ct_p4sum;
+  double l2D = sqrt(dx*dx + dy*dy);
+  double ct2D_p4sum = (l2D * Bdmass) / p4sum.Pt();
+  bmmgRootTree_->ct2D_p4sum_ = ct2D_p4sum;
 
 
   ////////////////
