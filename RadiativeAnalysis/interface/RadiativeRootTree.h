@@ -79,6 +79,11 @@ public:
 	double chi2_kinFit_;
 	double ndof_kinFit_;
 
+	// efficiency variables
+	int muonMatch_;
+	int photonMatch_;
+	int pvMatch_;
+
 
 	// arrays
 	TFile* bmmgFile_;

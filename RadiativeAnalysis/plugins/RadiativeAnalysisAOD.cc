@@ -215,6 +215,7 @@ void RadiativeAnalysisAOD::analyze(
   edm::TriggerNames triggerNames = ev.triggerNames(triggerResults);
 
   ///// reco matching
+  GlobalPoint genPV;
   vector<const reco::Candidate*> genMuons;
   vector<const reco::Candidate*> genPhotons;
   for(const auto& genP : genPar)
@@ -233,6 +234,17 @@ void RadiativeAnalysisAOD::analyze(
           if(abs(genP.daughter(i)->pdgId()) == 13) genMuons.push_back(genP.daughter(i));
           if(abs(genP.daughter(i)->pdgId()) == 22) genPhotons.push_back(genP.daughter(i));
         }
+
+        // find the primary vertex
+        const reco::Candidate* mother = genP.mother();
+        if(!mother || !mother->mother()) continue;
+        while(mother->mother()->pdgId() != 2212)
+        {
+          if(!mother->mother()) continue;
+          mother = mother->mother();
+        }
+        genPV = GlobalPoint(mother->vx(), mother->vy(), mother->vz());
+
       }
     }
   }
@@ -286,8 +298,25 @@ void RadiativeAnalysisAOD::analyze(
       genMatchedPhotons.push_back(genPh);
     }
   }
+  // PV matching
+  double minDistPV = 10;
+  GlobalPoint bestMatchedPV;
+  std::vector<GlobalPoint> recoPV;
+  for (const auto& pv : patVertices)
+  {
+    double distPV = sqrt(pow(pv.position().x() - genPV.x(), 2) + pow(pv.position().y() - genPV.y(), 2) + pow(pv.position().z() - genPV.z(), 2));
+    if (distPV < minDistPV)
+    {
+      minDistPV = distPV;
+      bestMatchedPV = GlobalPoint(pv.position().x(), pv.position().y(), pv.position().z());
+    }
+  }
+  if(minDistPV < 0.01) recoPV.push_back(bestMatchedPV);
 
-
+  if(patMuons.size() < 2 || patPhotons.size() < 1 || recoPV.size() < 1)
+  {
+    return;
+  }
   /////
   /////
 
@@ -304,22 +333,20 @@ void RadiativeAnalysisAOD::analyze(
   }
 
   bmmgRootTree_->triggerBit_ = trigger_bit;
-  bmmgRootTree_->nPhotons_ = patPhotons.size();
-  bmmgRootTree_->nMuons_ = patMuons.size();
+  bmmgRootTree_->nPhotons_ = patPhotonsFull.size();
+  bmmgRootTree_->nMuons_ = patMuonsFull.size();
   bmmgRootTree_->pileup_ = patVertices.size();
 
-  vector<float> muonMVAIDs = muonMVAIDProducer->produce(patMuons);
+  vector<float> muonMVAIDs = muonMVAIDProducer->produce(patMuonsFull);
   int nTightMuons = 0;
   for (auto mvaID : muonMVAIDs) {
     if (mvaID > 0.83) nTightMuons++;
   }
   bmmgRootTree_->nTightMuons_ = nTightMuons;
 
-  // sort muon indices by their MVA ID
-  // skip events with less than 2 muons
-  if (patMuons.size() < 2) return;
 
-  vector<size_t> muonIndicesSortedByMVAID(patMuons.size());
+
+  vector<size_t> muonIndicesSortedByMVAID(patMuonsFull.size());
   iota(muonIndicesSortedByMVAID.begin(), muonIndicesSortedByMVAID.end(), 0);
   sort(muonIndicesSortedByMVAID.begin(), muonIndicesSortedByMVAID.end(),
        [&muonMVAIDs](size_t i1, size_t i2) { return muonMVAIDs[i1] > muonMVAIDs[i2]; });
@@ -328,10 +355,10 @@ void RadiativeAnalysisAOD::analyze(
   pat::Muon mu1;
   pat::Muon mu2;
   
-  mu1 = patMuons[muonIndicesSortedByMVAID[0]];
+  mu1 = patMuonsFull[muonIndicesSortedByMVAID[0]];
   bmmgRootTree_->mu1MVAID_ = muonMVAIDs[muonIndicesSortedByMVAID[0]];
   for (size_t i = 1; i < muonIndicesSortedByMVAID.size(); ++i) {
-    mu2 = patMuons[muonIndicesSortedByMVAID[i]];
+    mu2 = patMuonsFull[muonIndicesSortedByMVAID[i]];
     if (mu1.charge()* mu2.charge() == -1) {
       bmmgRootTree_->mu2MVAID_ = muonMVAIDs[muonIndicesSortedByMVAID[i]];
       break;
@@ -360,10 +387,27 @@ void RadiativeAnalysisAOD::analyze(
     bmmgRootTree_->dimuonMass_ = dimuonP4.M();
 
   // select the photon
-  if( patPhotons.size() < 1 ) return;
+
+  // compute distance from deltaR peak between dimuon and photons
+  float deltaRpeak = 0.25;
+  vector<float> dimuonPhotonDeltaRs;
+  for (auto pho : patPhotonsFull)
+  {
+    float dR = deltaR(dimuonP4.Eta(), dimuonP4.Phi(), pho.eta(), pho.phi());
+    dimuonPhotonDeltaRs.push_back(abs(dR - deltaRpeak));
+  }
+
+  // choose photon with the most likely deltaR to the dimuon system
+  vector<size_t> photonIndicesSortedByDeltaR(patPhotonsFull.size());
+  iota(photonIndicesSortedByDeltaR.begin(), photonIndicesSortedByDeltaR.end(), 0);
+  sort(photonIndicesSortedByDeltaR.begin(), photonIndicesSortedByDeltaR.end(),
+       [&dimuonPhotonDeltaRs](size_t i1, size_t i2) { return dimuonPhotonDeltaRs[i1] < dimuonPhotonDeltaRs[i2]; });
+
+
+
   pat::Photon pho;
 
-  pho = patPhotons[0];
+  pho = patPhotonsFull[photonIndicesSortedByDeltaR[0]];
   bmmgRootTree_->phoPt_ = pho.pt();
   bmmgRootTree_->phoEta_ = pho.eta();
   bmmgRootTree_->phoPhi_ = pho.phi();
@@ -410,7 +454,42 @@ void RadiativeAnalysisAOD::analyze(
   // select the primary vertex with the closest pca
   reco::Vertex PV = patVertices[pvIndicesSortedByPCADist[0]];
 
-  if( patPhotons.size() < 1 ) return;
+
+  // check selected vs gen matched objects
+  double dR_mu11 = reco::deltaR(mu1, patMuons[0]);
+  double dR_mu12 = reco::deltaR(mu1, patMuons[1]);
+  double dR_mu21 = reco::deltaR(mu2, patMuons[0]);
+  double dR_mu22 = reco::deltaR(mu2, patMuons[1]);
+  double dR_pho = reco::deltaR(pho, patPhotons[0]);
+  double distPV = sqrt(pow(PV.position().x() - recoPV[0].x(), 2) + pow(PV.position().y() - recoPV[0].y(), 2) + pow(PV.position().z() - recoPV[0].z(), 2));
+
+  if( (dR_mu11 < 1e-6 && dR_mu22 < 1e-6) || (dR_mu12 < 1e-6 && dR_mu21 < 1e-6) )
+  {
+    bmmgRootTree_->muonMatch_ = 1;
+  }
+  else
+  {
+    bmmgRootTree_->muonMatch_ = 0;
+  }
+
+  if(dR_pho < 1e-6)
+  {
+    bmmgRootTree_->photonMatch_ = 1;
+  }
+  else
+  {
+    bmmgRootTree_->photonMatch_ = 0;
+  }
+
+  if(distPV < 1e-6)
+  {
+    bmmgRootTree_->pvMatch_ = 1;
+  }
+  else
+  {
+    bmmgRootTree_->pvMatch_ = 0;
+  }
+
 
 
   math::XYZVectorD pv2sv = SVmm.position() - PV.position();

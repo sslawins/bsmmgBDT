@@ -33,7 +33,7 @@ process.source = cms.Source('PoolSource', fileNames =cms.untracked.vstring(files
 
 
 process.source.skipEvents = cms.untracked.uint32(0)
-process.maxEvents = cms.untracked.PSet( input = cms.untracked.int32(-1))
+process.maxEvents = cms.untracked.PSet( input = cms.untracked.int32(100000))
 
 process.load("TrackingTools/TransientTrack/TransientTrackBuilder_cfi")
 
@@ -60,7 +60,7 @@ for idmod in id_modules:
 
 
 process.analiza= cms.EDAnalyzer("RadiativeAnalysisAOD",
-                                outputFile = cms.untracked.string("ntuple.root"),
+                                outputFile = cms.untracked.string("ntuple_30-03-26.root"),
                                 xgboost_models = cms.vstring(),
                                 xgboost_variable_names = cms.vstring(),
                                 )

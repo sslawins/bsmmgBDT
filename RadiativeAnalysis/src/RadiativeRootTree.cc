@@ -67,6 +67,10 @@ void RadiativeRootTree::createTree(const std::string filename)
   bmmgTree_->Branch("isolation_kinFit", &isolation_kinFit_, "isolation_kinFit/D");
   bmmgTree_->Branch("chi2_kinFit", &chi2_kinFit_, "chi2_kinFit/D");
   bmmgTree_->Branch("ndof_kinFit", &ndof_kinFit_, "ndof_kinFit/D");
+
+  bmmgTree_->Branch("muonMatch", &muonMatch_, "muonMatch/I");
+  bmmgTree_->Branch("photonMatch", &photonMatch_, "photonMatch/I");
+  bmmgTree_->Branch("pvMatch", &pvMatch_, "pvMatch/I");
 }
 
 RadiativeRootTree::~RadiativeRootTree()
@@ -132,6 +136,10 @@ void RadiativeRootTree::resetEntries()
   isolation_kinFit_ = -9999999;
   chi2_kinFit_ = -9999999;
   ndof_kinFit_ = -9999999;
+
+  muonMatch_ = -9999999;
+  photonMatch_ = -9999999;
+  pvMatch_ = -9999999;
 }
 
 
@@ -208,5 +216,9 @@ void RadiativeRootTree::setBranchAddresses(){
   bmmgTree_->SetBranchAddress("isolation_kinFit", &isolation_kinFit_);
   bmmgTree_->SetBranchAddress("chi2_kinFit", &chi2_kinFit_);
   bmmgTree_->SetBranchAddress("ndof_kinFit", &ndof_kinFit_);
+
+  bmmgTree_->SetBranchAddress("muonMatch", &muonMatch_);
+  bmmgTree_->SetBranchAddress("photonMatch", &photonMatch_);
+  bmmgTree_->SetBranchAddress("pvMatch", &pvMatch_);
 
 }
